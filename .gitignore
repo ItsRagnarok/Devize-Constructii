@@ -9,3 +9,8 @@ dist/
 # grafice reale pregătite pentru telefon
 *.polyx.json
 expo-env.d.ts
+
+# proiectul nativ se generează la construire
+/ios
+/android
+*.ipa

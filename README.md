@@ -12,11 +12,9 @@ Aplicație iPhone pentru inginerul de șantier. Compară ce cere graficul de exe
 npm ci
 ```
 
-Pe iPhone se deschide în Expo Go, cu același cont Expo ca pe calculator:
+Pe iPhone: fila Actions, „iPhone”, ultima rulare, `PolyX-ipa`. Fișierul nu e semnat, se instalează cu Sideloadly. `.maestro/tur.yaml` parcurge aplicația într-un iPhone simulat și face poze.
 
-```bash
-npx expo login
-```
+Pentru lucru:
 
 ```bash
 npx expo start

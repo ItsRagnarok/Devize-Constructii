@@ -1,0 +1,52 @@
+appId: ro.polyx.app
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil: { visible: 'Încearcă un exemplu', timeout: 60000 }
+- takeScreenshot: 01-inceput
+- tapOn: 'Încearcă un exemplu'
+- extendedWaitUntil: { visible: 'Bifează tot', timeout: 15000 }
+- takeScreenshot: 02-gata
+- stopApp
+- launchApp
+- extendedWaitUntil: { visible: 'Bifează tot', timeout: 30000 }
+- takeScreenshot: 03-redeschis
+- scrollUntilVisible: { element: 'Începem', direction: DOWN }
+- tapOn: 'Începem'
+- extendedWaitUntil: { visible: 'Notează ce ai făcut', timeout: 15000 }
+- takeScreenshot: 04-azi
+- tapOn: 'Notează ce ai făcut'
+- extendedWaitUntil: { visible: 'Corp 2.*', timeout: 10000 }
+- takeScreenshot: 05-unde
+- tapOn: 'Corp 2.*'
+- extendedWaitUntil: { visible: 'Pereți de compartimentare.*', timeout: 10000 }
+- takeScreenshot: 06-ce
+- tapOn: 'Pereți de compartimentare.*'
+- extendedWaitUntil: { visible: 'Salvează', timeout: 10000 }
+- inputText: '85'
+- takeScreenshot: 07-cat
+- tapOn: 'Salvează'
+- extendedWaitUntil: { visible: 'Notează ce ai făcut', timeout: 10000 }
+- waitForAnimationToEnd
+- takeScreenshot: 08-azi
+- tapOn: 'Țevi de încălzire.*'
+- extendedWaitUntil: { visible: '7 din 10', timeout: 10000 }
+- tapOn: '7 din 10'
+- takeScreenshot: 09-nivel
+- tapOn: 'Salvează'
+- waitForAnimationToEnd
+- tapOn: 'Lucrări'
+- waitForAnimationToEnd
+- takeScreenshot: 10-lucrari
+- tapOn: 'Grafic'
+- waitForAnimationToEnd
+- takeScreenshot: 11-grafic
+- tapOn: 'Tot'
+- waitForAnimationToEnd
+- takeScreenshot: 12-grafic-tot
+- tapOn: 'Jurnal'
+- waitForAnimationToEnd
+- takeScreenshot: 13-jurnal
+- swipe: { from: 'Țevi de încălzire.*', direction: LEFT }
+- waitForAnimationToEnd
+- takeScreenshot: 14-sterge
