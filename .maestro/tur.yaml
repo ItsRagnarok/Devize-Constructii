@@ -50,3 +50,10 @@ appId: ro.polyx.app
 - swipe: { from: 'Țevi de încălzire.*', direction: LEFT }
 - waitForAnimationToEnd
 - takeScreenshot: 14-sterge
+- tapOn: 'Șterge'
+- waitForAnimationToEnd
+- takeScreenshot: 15-sters
+- assertNotVisible: 'Țevi de încălzire.*'
+- tapOn: 'Pereți de compartimentare, Corp 2.*'
+- extendedWaitUntil: { visible: 'Șterge notarea', timeout: 10000 }
+- takeScreenshot: 16-modifica

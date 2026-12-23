@@ -70,4 +70,4 @@ jobs:
           exit ${E:-0}
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: poze, path: poze }
+        with: { name: poze, path: poze, include-hidden-files: true }

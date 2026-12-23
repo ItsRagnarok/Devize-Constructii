@@ -35,7 +35,7 @@ export default function Jurnal() {
                     <T fel="tare" style={{ color: '#FFFFFF' }}>Șterge</T>
                   </Pressable>
                 )}>
-                  <Rand titlu={l.nume} sub={l.loc} ultim={i === N.length - 1} dreapta={<T fel="tare">{cat(l, x.valoare)}</T>}
+                  <Rand glisare eticheta={`${l.nume}, ${l.loc}, ${cat(l, x.valoare)}`} titlu={l.nume} sub={l.loc} ultim={i === N.length - 1} dreapta={<T fel="tare">{cat(l, x.valoare)}</T>}
                     onPress={() => router.push({ pathname: '/noteaza/cat', params: { id: l.id, notare: String(x.id) } })} />
                 </Swipeable>
               );

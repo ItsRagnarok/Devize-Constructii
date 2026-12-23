@@ -1,6 +1,7 @@
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, type TextProps, View } from 'react-native';
+import { Pressable as PressableGlisare } from 'react-native-gesture-handler';
 import { type Culori, useCulori } from './culori';
 
 const MARIMI = {
@@ -51,10 +52,12 @@ export const Masura = ({ text, valoare, parte, culoare }: { text: string; valoar
   </View>
 );
 
-export function Rand({ titlu, sub, dreapta, stanga, actiune, onPress, eticheta, ultim }: { titlu: string; sub?: string; dreapta?: ReactNode; stanga?: ReactNode; actiune?: ReactNode; onPress?: () => void; eticheta?: string; ultim?: boolean }) {
+export function Rand({ titlu, sub, dreapta, stanga, actiune, onPress, eticheta, ultim, glisare }: { titlu: string; sub?: string; dreapta?: ReactNode; stanga?: ReactNode; actiune?: ReactNode; onPress?: () => void; eticheta?: string; ultim?: boolean; glisare?: boolean }) {
   const c = useCulori();
+  // În rândurile care se trag lateral, apăsarea trebuie să se anuleze când începe trasul.
+  const Apasare = glisare ? PressableGlisare : Pressable;
   const rand = (
-    <Pressable accessibilityRole={onPress ? 'button' : undefined} accessibilityLabel={eticheta} disabled={!onPress} onPress={onPress}
+    <Apasare accessible accessibilityRole={onPress ? 'button' : undefined} accessibilityLabel={eticheta} disabled={!onPress} onPress={onPress}
       style={({ pressed }) => [s.rand, { backgroundColor: pressed ? c.camp : c.fundal }]}>
       {stanga}
       <View style={[s.miez, { borderBottomColor: c.linie, borderBottomWidth: ultim ? 0 : StyleSheet.hairlineWidth }, actiune ? { paddingRight: 104 } : null]}>
@@ -64,7 +67,7 @@ export function Rand({ titlu, sub, dreapta, stanga, actiune, onPress, eticheta, 
         </View>
         {dreapta}
       </View>
-    </Pressable>
+    </Apasare>
   );
   // Al doilea buton stă lângă rând, nu în el, ca să fie găsit și de cititorul de ecran.
   return actiune ? <View>{rand}<View pointerEvents="box-none" style={s.actiune}>{actiune}</View></View> : rand;
