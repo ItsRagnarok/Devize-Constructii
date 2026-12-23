@@ -1,4 +1,4 @@
-name: iPhone
+name: iPhone  # .ipa și proba în simulator
 
 on:
   workflow_dispatch:
