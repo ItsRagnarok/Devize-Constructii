@@ -6,3 +6,4 @@ Suntem la planificare. Încă nu există cod de aplicație.
 
 - `docs/SPECIFICATIE.md`, `docs/ecrane/`: prima variantă, dinainte de replanificare.
 - `date-exemplu/lucrare.json`: date inventate.
+- `formular/`: formularul PolyX pentru inginer, o singură pagină. Răspunsurile rămân în telefonul lui.
