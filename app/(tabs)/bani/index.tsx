@@ -44,7 +44,7 @@ export default function Bani() {
           <Suma text="Făcut până azi" valoare={inLei(t.facut)} />
           <Suma text="Mai e de făcut" valoare={inLei(t.ramas)} />
           <Suma text="Toată lucrarea" valoare={inLei(t.total)} />
-          <T fel="mic" culoare="slab">Fără TVA.</T>
+          <T fel="mic" culoare="slab">{t.facut + t.ramas - t.total > 1 ? `Din ce e făcut, ${inLei(t.facut + t.ramas - t.total)} sunt peste cantitățile din listă. Fără TVA.` : 'Fără TVA.'}</T>
         </View>
         {arePret ? null : <T culoare="tarziu">Lista ta nu are prețuri, doar cantități. Când primești una cu prețuri, o pui din Azi, Șantiere.</T>}
       </View>

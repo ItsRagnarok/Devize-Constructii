@@ -19,6 +19,7 @@ export default function Cat() {
   const l = gaseste(d, p.id), articol = d.articole.find((x) => x.id === p.id), veche = d.notari.find((x) => String(x.id) === p.notare), pornire = p.pornire === '1';
   const initial = pornire ? (l ? d.pornire.stari[l.id] : undefined) : veche?.valoare;
   const [text, setText] = useState(initial === undefined ? '' : numar(initial).replace(/\./g, ''));
+  const [lung, setLung] = useState(false);
   const [zi, setZi] = useState(veche?.zi ?? azi.zi);
   if (!l) return null;
 
@@ -48,15 +49,15 @@ export default function Cat() {
       <Stack.Screen options={{ title: pornire ? 'Cât era gata?' : cantitate ? 'Cât ai făcut?' : 'Cât e gata?' }} />
       <View style={{ paddingHorizontal: 20, paddingTop: 8, gap: 18 }}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-          <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 190 }}><T fel="titlu">{l.nume}</T><T culoare="slab">{l.loc}</T></View>
+          <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 190 }}><T fel="titlu" numberOfLines={lung ? undefined : 2} onPress={() => setLung(!lung)}>{l.nume}</T><T culoare="slab">{l.loc}</T></View>
           {pornire ? null : <AlegeZi zi={zi} min={d.pornire.zi || azi.zi} max={azi.zi} onZi={setZi} />}
         </View>
 
         {cantitate ? (
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10 }}>
-            <TextInput autoFocus value={text} onChangeText={setText} keyboardType="decimal-pad" inputMode="decimal" placeholder="0" placeholderTextColor={c.slab} maxLength={9} selectTextOnFocus
+            <TextInput autoFocus value={text} onChangeText={setText} keyboardType="decimal-pad" inputMode="decimal" placeholder="0" placeholderTextColor={c.slab} maxLength={9} selectTextOnFocus maxFontSizeMultiplier={1.2}
               accessibilityLabel={`Cantitatea, în ${l.um}`} selectionColor={c.plan}
-              style={{ flex: 1, minWidth: 0, fontSize: 60, fontWeight: '700', color: c.text, paddingVertical: 0, ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null) }} />
+              style={{ flex: 1, minWidth: 0, fontSize: text.length > 6 ? 44 : 60, fontWeight: '700', color: c.text, paddingVertical: 0, ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null) }} />
             <T fel="titlu" culoare="slab">{l.um}</T>
           </View>
         ) : (

@@ -159,7 +159,7 @@ test('banii: pornesc de la ce scrie în document, cresc cu notările, pot trece 
   ap(m.facut, 1500 + 1000); ap(m.ramas, 1500 + 1000);
   ap(c.leiPerioada(s, z('2027-02-01'), z('2027-02-28')), 1200);
   ap(c.leiPerioada(s, z('2027-03-01'), z('2027-03-31')), 1000);
-  assert.equal(c.inLei(1234567.4), '1.234.567 lei');
+  assert.equal(c.inLei(1234567.4), '1.234.567\u00a0lei');
   assert.equal(c.lei({ ...A[2], executat: 70 }, 0, s), 70); // executat fără preț: rămâne cât scrie în document
 });
 

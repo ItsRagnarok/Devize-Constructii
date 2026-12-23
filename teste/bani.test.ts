@@ -74,8 +74,8 @@ test('Contract, ofertă și executat, din coloanele principale, fără luni, tot
     { cod: '1_2 Structura', nume: 'HALA NOUA – Structura', obiect: '1' },
   ]);
   are(d, /Actul adițional nu e adunat: un rând, 150 lei/);
-  are(d, /centralizatorul: 1_2 \(centralizator 7\.777 lei, articole 700 lei\)/);
-  are(d, /Contractul din centralizator diferă.*1_1 \(centralizator 1\.900 lei, articole 1\.500 lei\)/);
+  are(d, /foaia cu totaluri: 1_2 \(foaia cu totaluri 7\.777 lei, articole 700 lei\)/);
+  are(d, /Contractul din foaia cu totaluri diferă.*1_1 \(foaia cu totaluri 1\.900 lei, articole 1\.500 lei\)/);
   are(d, /Un articol are bani executați/);
   are(d, /Un rând nu are cantitate/);
   are(d, /sărită: „Note”/);

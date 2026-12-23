@@ -4,7 +4,7 @@ import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { Buton, Icoana, Rand, Sectiune, T } from '@/componente/baza';
 import { useCulori } from '@/componente/culori';
 import { Pagina } from '@/componente/Pagina';
-import { cat, gaseste, nrZi, numeZi, raport } from '@/lib/calcule';
+import { articolePe, cat, gaseste, nrZi, numeZi, raport } from '@/lib/calcule';
 import { sterge, useAzi, useDate } from '@/lib/date';
 import { trimite } from '@/lib/sistem';
 
@@ -28,7 +28,8 @@ export default function Jurnal() {
             </View>
             {N.map((x, i) => {
               const l = gaseste(d, x.lucrare);
-              if (!l) return null;
+              // O lucrare ieșită din grafic sau trecută pe articole: notarea se vede, dar nu mai contează.
+              if (!l || articolePe(d, l.id).length) return <Rand key={x.id} titlu={l?.nume ?? 'Lucrare scoasă din grafic'} sub={l ? `${l.loc} · trecut pe articole` : 'nu se mai socotește'} ultim={i === N.length - 1} />;
               return (
                 <Swipeable key={x.id} friction={1.5} rightThreshold={40} overshootRight={false} renderRightActions={() => (
                   <Pressable accessibilityRole="button" onPress={() => sterge(x.id)} style={{ backgroundColor: c.rosu, justifyContent: 'center', paddingHorizontal: 24 }}>

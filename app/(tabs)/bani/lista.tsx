@@ -2,6 +2,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Icoana, Rand, T } from '@/componente/baza';
 import { Cauta, seamana } from '@/componente/Cauta';
+import { Inapoi } from '@/componente/Inapoi';
 import { Pagina } from '@/componente/Pagina';
 import { facut, inLei, lei, numar, total } from '@/lib/calcule';
 import { useAzi, useDate } from '@/lib/date';
@@ -10,8 +11,9 @@ const MULTE = 80;
 
 /** Articolele unei liste, cu cât e făcut și câți lei. */
 export default function Lista() {
-  const d = useDate(), { n } = useAzi(), { lista } = useLocalSearchParams<{ lista: string }>(), [caut, setCaut] = useState('');
+  const d = useDate(), { n } = useAzi(), { lista } = useLocalSearchParams<{ lista: string }>(), [caut, setCaut] = useState(''), [santier] = useState(d.id);
   const toate = d.articole.filter((a) => a.lista === lista), L = caut ? toate.filter((a) => seamana(a.nume, caut)) : toate;
+  if (!toate.length || santier !== d.id) return <Inapoi la="/bani" />;
   return (
     <Pagina>
       <Stack.Screen options={{ title: lista }} />

@@ -1,10 +1,10 @@
 import { router, Stack } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Buton, Icoana, Rand, Sectiune, T } from '@/componente/baza';
 import { useCulori } from '@/componente/culori';
 import { Pagina } from '@/componente/Pagina';
-import { articolePe, cat, cuCantitate, deNotat, type Lucrare, numar, nrZi, parte, procent, total } from '@/lib/calcule';
+import { articolePe, bani, cat, cate, cuCantitate, deNotat, inLei, type Lucrare, numar, nrZi, parte, procent, total } from '@/lib/calcule';
 import { puneStari, puneZiPornire, stergeSantier, useAzi, useDate } from '@/lib/date';
 import { intreaba } from '@/lib/sistem';
 
@@ -23,10 +23,24 @@ function Lista() {
 
   const stari = d.pornire.stari, facuta = (l: Lucrare) => parte(l, azi.n, d), eGata = (l: Lucrare) => facuta(l) >= 1 - 1e-9;
   const lipsa = [...trecute, ...acum].filter((l) => !facuta(l)).length;
-  /** Ce se scrie la bifat: lucrarea sau toate articolele ei. La debifat rămâne ce scria în documentul cu banii. */
+  /** Ce era scris înainte de bifă, ca o apăsare greșită să se poată lua înapoi. */
+  const inainte = useRef<Record<string, number | null>>({});
+  /** Ce se scrie la bifat: lucrarea sau toate articolele ei. La debifat revine ce era, altfel ce scrie în lista cu banii. */
   const toata = (l: Lucrare, da: boolean): Record<string, number | null> => {
-    const A = articolePe(d, l.id);
-    return A.length ? Object.fromEntries(A.map((a) => [a.id, da ? Math.max(total(a), stari[a.id] ?? 0) : a.valoare > 0 ? (a.executat / a.valoare) * total(a) : null])) : { [l.id]: da ? total(l) : null };
+    const A = articolePe(d, l.id), r: Record<string, number | null> = {};
+    for (const x of A.length ? A : [l]) {
+      if (da) { inainte.current[x.id] = stari[x.id] ?? null; r[x.id] = Math.max(total(x), stari[x.id] ?? 0); }
+      else r[x.id] = inainte.current[x.id] ?? ('valoare' in x && x.valoare > 0 ? (x.executat / x.valoare) * total(x) : null);
+      if (!da && (r[x.id] ?? 0) >= total(x) && !(x.id in inainte.current)) r[x.id] = null;
+    }
+    return r;
+  };
+  const toateGata = trecute.every(eGata);
+  const bifeazaTot = () => {
+    const x: Record<string, number | null> = Object.assign({}, ...trecute.filter((l) => eGata(l) === toateGata).map((l) => toata(l, !toateGata)));
+    const nou = { ...d, pornire: { ...d.pornire, stari: Object.fromEntries(Object.entries({ ...stari, ...x }).map(([k, v]) => [k, v ?? 0])) } };
+    const plus = bani(d.articole, azi.n, nou).facut - bani(d.articole, azi.n, d).facut;
+    if (plus > 1) intreaba('Bifezi tot?', `Articolele acestor lucrări trec ca făcute și în bani: încă ${inLei(plus)} față de lista ta.`, 'Bifează tot', () => puneStari(x)); else puneStari(x);
   };
   const partial = (l: Lucrare) => {
     if (eGata(l) || !facuta(l)) return '';
@@ -56,8 +70,8 @@ function Lista() {
         <>
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', paddingRight: 20 }}>
             <Sectiune>Trebuiau terminate</Sectiune>
-            <Pressable accessibilityRole="button" hitSlop={10} onPress={() => puneStari(Object.assign({}, ...trecute.map((l) => toata(l, true))))} style={{ paddingBottom: 8 }}>
-              <T culoare="plan">Bifează tot</T>
+            <Pressable accessibilityRole="button" hitSlop={10} onPress={bifeazaTot} style={{ paddingBottom: 8 }}>
+              <T culoare="plan">{toateGata ? 'Debifează tot' : 'Bifează tot'}</T>
             </Pressable>
           </View>
           {trecute.map(rand)}
@@ -66,7 +80,7 @@ function Lista() {
       {acum.length ? <><Sectiune>În lucru</Sectiune>{acum.map(rand)}</> : null}
       {!trecute.length && !acum.length ? <T style={{ padding: 20 }}>După grafic, nicio lucrare nu trebuia începută până azi.</T> : null}
       <View style={{ padding: 20, gap: 12 }}>
-        {lipsa ? <T fel="mic" culoare="slab">{lipsa === 1 ? 'O lucrare e nebifată. O socotim neîncepută.' : `${lipsa}${lipsa % 100 > 19 || lipsa % 100 === 0 ? ' de' : ''} lucrări sunt nebifate. Le socotim neîncepute.`}</T> : null}
+        {lipsa ? <T fel="mic" culoare="slab">{lipsa === 1 ? 'O lucrare e nebifată. O socotim neîncepută.' : `${cate(lipsa, '', 'lucrări')} sunt nebifate. Le socotim neîncepute.`}</T> : null}
         <Buton text="Începem" onPress={() => puneZiPornire(azi.zi)} />
       </View>
     </Pagina>

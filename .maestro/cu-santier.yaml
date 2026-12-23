@@ -16,3 +16,15 @@ appId: ro.polyx.app
 - launchApp
 - extendedWaitUntil: { visible: 'Învelitoare, Corp 1, azi 85.*', timeout: 30000 }
 - takeScreenshot: 22-azi
+# Ferestrele se închid acolo unde erai, iar articolul rămâne deschis după ce îi schimbi lucrarea.
+- tapOn: 'Șantiere'
+- extendedWaitUntil: { visible: 'Șantierele mele', timeout: 10000 }
+- takeScreenshot: 23-santiere
+- tapOn: 'Șantier nou'
+- extendedWaitUntil: { visible: 'Graficul de execuție.*', timeout: 10000 }
+- takeScreenshot: 24-santier-nou
+- tapOn: 'Închide'
+- extendedWaitUntil: { visible: 'Notează ce ai făcut', timeout: 10000 }
+- tapOn: 'Bani'
+- extendedWaitUntil: { visible: 'Făcut până azi.*', timeout: 10000 }
+- takeScreenshot: 25-bani

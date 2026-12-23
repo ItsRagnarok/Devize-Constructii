@@ -2,6 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 import * as baza from './baza';
 import { nrZi, ziLocala } from './calcule';
+import { contopeste, laLegare } from './contopeste';
 import { incorporat } from './incorporat';
 
 // Aplicația poate veni cu primul șantier al inginerului deja înăuntru. Se pune o singură dată;
@@ -9,7 +10,7 @@ import { incorporat } from './incorporat';
 if (incorporat) {
   const semn = JSON.stringify(incorporat), id = Number(baza.cheie('incorporat'));
   if (!id) baza.puneCheie('incorporat', String(baza.puneSantier(incorporat)));
-  else if (baza.cheie('incorporat-semn') !== semn && baza.citeste().santiere.some((x) => x.id === id)) baza.schimbaSantier(id, incorporat);
+  else if (baza.cheie('incorporat-semn') !== semn && baza.citeste().santiere.some((x) => x.id === id)) baza.schimbaSantier(id, contopeste(baza.citeste(id), { ...incorporat, areLista: incorporat.articole.length > 0 }, nrZi(ziLocala(new Date()))).nou);
   baza.puneCheie('incorporat-semn', semn);
 }
 
@@ -31,7 +32,10 @@ export const stergeSantier = apoi(baza.stergeSantier);
 export const alegeSantier = apoi(baza.alege);
 export const puneZiPornire = apoi(baza.puneZiPornire);
 export const puneStari = apoi(baza.puneStari);
-export const leaga = apoi(baza.leaga);
+export const leaga = apoi((articol: string, lucrare: string | null) => {
+  baza.puneStari(laLegare(acum, articol, lucrare, nrZi(ziLocala(new Date()))));
+  baza.leaga(articol, lucrare);
+});
 export const adauga = apoi(baza.adauga);
 export const modifica = apoi(baza.modifica);
 export const sterge = apoi(baza.sterge);

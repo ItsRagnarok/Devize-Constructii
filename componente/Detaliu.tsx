@@ -1,6 +1,8 @@
-import { Redirect, router, Stack, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 import { View } from 'react-native';
 import { Buton, Icoana, Masura, Rand, Sectiune, T } from '@/componente/baza';
+import { Inapoi } from '@/componente/Inapoi';
 import { Pagina } from '@/componente/Pagina';
 import { articolePe, bani, cat, cuCantitate, dataLunga, deNotat, facut, gaseste, inLei, numar, nrZi, numeZi, parte, parteCeruta, procent, stare, total } from '@/lib/calcule';
 import { cuvinteStare } from '@/lib/cuvinte';
@@ -10,8 +12,8 @@ const sageata = <Icoana nume="chevron.right" web="chevron_right" marime={16} />;
 
 /** O lucrare din grafic sau un articol din lista cu banii: unde a ajuns, câți lei și ce s-a notat. */
 export function Detaliu({ inapoi }: { inapoi: '/lucrari' | '/bani' }) {
-  const d = useDate(), { n } = useAzi(), { id } = useLocalSearchParams<{ id: string }>(), x = gaseste(d, id);
-  if (!x) return <Redirect href={inapoi} />;
+  const d = useDate(), { n } = useAzi(), { id } = useLocalSearchParams<{ id: string }>(), x = gaseste(d, id), [santier] = useState(d.id);
+  if (!x || santier !== d.id) return <Inapoi la={inapoi} />;
   const articol = d.articole.find((a) => a.id === id), A = articol ? [articol] : articolePe(d, x.id), multe = A.length > 1;
   const l = articol ? x : deNotat(d, x), dinGrafic = !!l.inceput, s = dinGrafic ? cuvinteStare(stare(l, n, d)) : null;
   const q = facut(l, n, d), start = d.pornire.stari[l.id] ?? 0, b = bani(A, n, d);

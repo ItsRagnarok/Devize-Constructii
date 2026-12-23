@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { Icoana, Rand, Sectiune, T } from '@/componente/baza';
 import { Cauta, seamana } from '@/componente/Cauta';
 import { Pagina } from '@/componente/Pagina';
-import { articolePe, caLucrare, cuCantitate, deNotat, facut, inLucru, type Lucrare, numar, parte, total } from '@/lib/calcule';
+import { articolePe, caLucrare, cate, cuCantitate, deNotat, facut, inLucru, type Lucrare, numar, parte, procent, total } from '@/lib/calcule';
 import { useAzi, useDate } from '@/lib/date';
 
 const MULTE = 60;
@@ -24,13 +24,18 @@ export default function Ce() {
     else if (grupe.length && !grupe[grupe.length - 1].titlu) grupe[grupe.length - 1].L.push(deNotat(d, l));
     else grupe.push({ titlu: '', L: [deNotat(d, l)] });
   }
-  const toate = grupe.reduce((t, g) => t + g.L.length, 0), gasite = caut ? grupe.map((g) => ({ ...g, L: g.L.filter((l) => seamana(`${g.titlu} ${l.nume}`, caut)) })) : grupe;
-  let loc_ = MULTE;
-  const aratate = gasite.map((g) => { const L = g.L.slice(0, loc_); loc_ -= L.length; return { ...g, L }; }).filter((g) => g.L.length);
-  const total_ = gasite.reduce((t, g) => t + g.L.length, 0);
+  const toate = grupe.reduce((t, g) => t + g.L.length, 0);
+  // Într-un loc cu foarte multe articole, fiecare lucrare e un singur rând, ca să se vadă toate.
+  const strans = !!loc && !caut && toate > 40;
+  if (strans) grupe.splice(0, grupe.length, { titlu: '', L: sorteaza(d.lucrari.filter((x) => x.loc === loc)).map((l) => (articolePe(d, l.id).length > 1 ? l : deNotat(d, l))) });
+  const gasite = caut ? grupe.map((g) => ({ ...g, L: g.L.filter((l) => seamana(`${g.titlu} ${l.nume}`, caut)) })) : grupe;
+  let incap = MULTE;
+  const aratate = gasite.map((g) => { const L = g.L.slice(0, incap); incap -= L.length; return { ...g, L }; }).filter((g) => g.L.length);
+  const cateSunt = gasite.reduce((t, g) => t + g.L.length, 0);
   const sub = (l: Lucrare) => {
     if (rang(l) === 2) return 'gata';
-    const q = facut(l, n, d);
+    const q = facut(l, n, d), A = articolePe(d, l.id).length;
+    if (A) return `${cate(A, 'un articol', 'articole')}, ${procent(parte(l, n, d))} gata`;
     return cuCantitate(l) ? `mai sunt ${numar(total(l) - q)} ${l.um}` : q ? `${numar(q)} din 10 gata` : 'neînceput';
   };
   return (
@@ -42,13 +47,13 @@ export default function Ce() {
           {g.titlu ? <Sectiune>{g.titlu}</Sectiune> : null}
           {g.L.map((l, i) => (
             <Rand key={l.id} titlu={l.nume} sub={sub(l)} ultim={i === g.L.length - 1}
-              onPress={() => router.push({ pathname: '/noteaza/cat', params: { id: l.id, ...(pornire ? { pornire } : null) } })}
+              onPress={() => router.push(articolePe(d, l.id).length ? { pathname: '/noteaza/ce', params: { lucrare: l.id } } : { pathname: '/noteaza/cat', params: { id: l.id, ...(pornire ? { pornire } : null) } })}
               dreapta={<Icoana nume={rang(l) === 2 ? 'checkmark' : 'chevron.right'} web={rang(l) === 2 ? 'check' : 'chevron_right'} culoare={rang(l) === 2 ? 'bine' : 'slab'} marime={16} />} />
           ))}
         </View>
       ))}
-      {total_ > MULTE ? <T culoare="slab" style={{ padding: 20 }}>{`Mai sunt ${total_ - MULTE}. Caută ca să le găsești.`}</T> : null}
-      {caut && !total_ ? <T culoare="slab" style={{ padding: 20 }}>Nu am găsit.</T> : null}
+      {cateSunt > MULTE ? <T culoare="slab" style={{ padding: 20 }}>{`Mai sunt ${cateSunt - MULTE}. Caută ca să le găsești.`}</T> : null}
+      {caut && !cateSunt ? <T culoare="slab" style={{ padding: 20 }}>Nu am găsit.</T> : null}
     </Pagina>
   );
 }

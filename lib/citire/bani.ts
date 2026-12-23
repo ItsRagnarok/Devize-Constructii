@@ -584,16 +584,16 @@ export function citesteBani(octeti: Uint8Array): DocBani {
   coduri.forEach((s, k) => {
     const c = central.liste.get(k);
     if (!c) return;
-    if (c.val && !aproape(c.val, s.val)) nVal.push(`${k} (centralizator ${lei(c.val)}, articole ${lei(s.val)})`);
-    if (c.ctr && s.ctr && !aproape(c.ctr, s.ctr)) nCtr.push(`${k} (centralizator ${lei(c.ctr)}, articole ${lei(s.ctr)})`);
+    if (c.val && !aproape(c.val, s.val)) nVal.push(`${k} (foaia cu totaluri ${lei(c.val)}, articole ${lei(s.val)})`);
+    if (c.ctr && s.ctr && !aproape(c.ctr, s.ctr)) nCtr.push(`${k} (foaia cu totaluri ${lei(c.ctr)}, articole ${lei(s.ctr)})`);
   });
   central.obiecte.forEach((o, k) => {
     const v = L.filter((x) => x.art[0].obiect === k), s = v.reduce((a, x) => a + x.suma.val, 0);
-    if (o.val && v.length && !v.some((x) => x.cod) && !aproape(o.val, s)) nVal.push(`obiectul ${k} (centralizator ${lei(o.val)}, articole ${lei(s)})`);
+    if (o.val && v.length && !v.some((x) => x.cod) && !aproape(o.val, s)) nVal.push(`obiectul ${k} (foaia cu totaluri ${lei(o.val)}, articole ${lei(s)})`);
   });
-  if (nVal.length) obs.push(`Nu se leagă cu centralizatorul: ${scurt(nVal)}.`);
-  if (nCtr.length) obs.push(`Contractul din centralizator diferă de suma articolelor la ${scurt(nCtr)}.`);
-  if (coduri.size) { const v = [...central.liste].filter(([k, c]) => c.val > 0 && !coduri.has(k) && ![...coduri.keys(), ...central.liste.keys()].some((z) => z.startsWith(`${k}.`))).map(([k]) => k); if (v.length) obs.push(`Sunt în centralizator, dar nu au foaie cu articole: ${scurt(v)}.`); }
+  if (nVal.length) obs.push(`Nu se leagă cu foaia cu totaluri: ${scurt(nVal)}.`);
+  if (nCtr.length) obs.push(`Contractul din foaia cu totaluri diferă de suma articolelor la ${scurt(nCtr)}.`);
+  if (coduri.size) { const v = [...central.liste].filter(([k, c]) => c.val > 0 && !coduri.has(k) && ![...coduri.keys(), ...central.liste.keys()].some((z) => z.startsWith(`${k}.`))).map(([k]) => k); if (v.length) obs.push(`Sunt în foaia cu totaluri, dar nu au foaie cu articole: ${scurt(v)}.`); }
 
   const ad = L.filter((x) => x.aditional.n);
   if (ad.length) { const n = ad.reduce((s, x) => s + x.aditional.n, 0); obs.push(`Actul adițional nu e adunat: ${cate(n, 'un rând', 'rânduri')}, ${lei(ad.reduce((s, x) => s + x.aditional.val, 0))} în total, la ${scurt(ad.map(cod))}.`); }

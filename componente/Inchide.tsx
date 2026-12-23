@@ -7,8 +7,9 @@ import { T } from './baza';
 export function useInchide() {
   const nav = useNavigation(), d = useDate();
   return () => {
-    const parinte = nav.getParent();
-    if (parinte?.canGoBack()) parinte.goBack(); else router.replace(d.pornire.zi ? '/' : d.id ? '/gata' : '/inceput');
+    // Notarea are pași, deci fereastra e părintele ei. Celelalte ferestre stau direct în rădăcină.
+    const parinte = nav.getParent(), fereastra = parinte?.getParent() ? parinte : nav;
+    if (fereastra.canGoBack()) fereastra.goBack(); else router.replace(d.pornire.zi ? '/' : d.id ? '/gata' : '/inceput');
   };
 }
 

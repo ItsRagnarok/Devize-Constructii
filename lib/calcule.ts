@@ -31,6 +31,8 @@ export type Articol = {
   valoare: number;
   /** Lei trecuți ca executați în document, în ziua în care a fost adus. */
   executat: number;
+  /** Lucrarea a fost aleasă de inginer, deci nu se mai schimbă singură. */
+  manual?: boolean;
 };
 
 export type Santier = { lucrari: Lucrare[]; articole?: Articol[]; pornire: Pornire; notari: Notare[] };
@@ -285,7 +287,7 @@ export function citesteNumar(t: string): number | null {
 // ---------- cuvinte
 
 /** 1234567.4 devine „1.234.567 lei” */
-export const inLei = (x: number) => `${numar(Math.round(x), 0)} lei`;
+export const inLei = (x: number) => `${numar(Math.round(x), 0)}\u00a0lei`;
 
 const LUNI = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie'];
 const SCURT = ['ian', 'feb', 'mar', 'apr', 'mai', 'iun', 'iul', 'aug', 'sep', 'oct', 'nov', 'dec'];
@@ -295,6 +297,8 @@ export const lunaScurt = (n: number) => SCURT[new Date(n * 864e5).getUTCMonth()]
 export const dataScurta = (n: number) => `${new Date(n * 864e5).getUTCDate()} ${lunaScurt(n)}`;
 export const dataLunga = (n: number) => `${ZILE[ziSaptamana(n)]}, ${new Date(n * 864e5).getUTCDate()} ${luna(n)}`;
 export const numeZi = (n: number, azi: number) => (n === azi ? 'Azi' : n === azi - 1 ? 'Ieri' : dataLunga(n)[0].toUpperCase() + dataLunga(n).slice(1));
+/** „o lucrare”, „3 lucrări”, „70 de lucrări” */
+export const cate = (n: number, una: string, multe: string) => (n === 1 ? una : `${numar(n)}${n % 100 > 0 && n % 100 < 20 ? '' : ' de'} ${multe}`);
 export const nrZile = (n: number) => (n === 1 ? '1 zi' : n % 100 > 0 && n % 100 < 20 ? `${n} zile` : `${n} de zile`);
 export const verdict = (zile: number) => (zile > 0 ? `${nrZile(zile)} întârziere` : zile < 0 ? `${nrZile(-zile)} în avans` : 'La timp');
 export const cat = (l: Lucrare, v: number) => (cuCantitate(l) ? `${numar(v)} ${l.um}` : `${v} din 10`);

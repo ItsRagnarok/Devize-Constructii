@@ -62,7 +62,7 @@ export function Rand({ titlu, sub, dreapta, stanga, actiune, onPress, eticheta, 
       {stanga}
       <View style={[s.miez, { borderBottomColor: c.linie, borderBottomWidth: ultim ? 0 : StyleSheet.hairlineWidth }, actiune ? { paddingRight: 104 } : null]}>
         <View style={{ flex: 1, gap: 2 }}>
-          <T fel="tare">{titlu}</T>
+          <T fel="tare" numberOfLines={3}>{titlu}</T>
           {sub ? <T fel="mic" culoare="slab">{sub}</T> : null}
         </View>
         {dreapta}

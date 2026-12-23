@@ -28,12 +28,12 @@ export function graficExemplu(azi: string): SantierNou {
     if (pret) articole.push({ id: articol, lucrare: id, lista: loc, nume, um, cantitate, valoare: cantitate! * pret, executat: gata * pret });
     return { id, loc, nume, inceput: textZi(luni + a * 7), sfarsit: textZi(luni + b * 7 + 4), um: null, cantitate: null };
   });
-  return { nume: 'Hala nouă (exemplu)', lucrari, articole, stari };
+  return { nume: 'Hala nouă (exemplu)', lucrari, articole, acte: { randuri: [], liste: [] }, stari };
 }
 
 /** Citește șantierul pus în aplicație la pregătirea ei. */
 export function citesteSantier(text: string): SantierNou {
   const d = JSON.parse(text);
   if (d?.format !== 'polyx-santier' || !d.lucrari?.length) throw new Error('Nu e un șantier PolyX.');
-  return { nume: d.nume, lucrari: d.lucrari, articole: d.articole ?? [], stari: d.stari ?? {} };
+  return { nume: d.nume, lucrari: d.lucrari, articole: d.articole ?? [], acte: d.acte ?? { randuri: [], liste: [] }, stari: d.stari ?? {} };
 }

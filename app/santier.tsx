@@ -6,17 +6,18 @@ import { useCulori } from '@/componente/culori';
 import { useInchide } from '@/componente/Inchide';
 import { Pagina } from '@/componente/Pagina';
 import { alegeDocument, type Document } from '@/lib/alegeDocument';
-import { bani, inLei, numar, parte } from '@/lib/calcule';
-import { adaugBani, cateLucrari, facSantier, numeSantier } from '@/lib/citire/santier';
+import { bani, cate, inLei } from '@/lib/calcule';
+import { cateLucrari, facSantier, numeSantier } from '@/lib/citire/santier';
+import { contopeste } from '@/lib/contopeste';
 import type { DocBani, DocGrafic } from '@/lib/citire/tipuri';
 import { puneSantier, schimbaSantier, useAzi, useDate } from '@/lib/date';
-import { anunta, dupaInchidere } from '@/lib/sistem';
+import { anunta, dupaInchidere, intreaba } from '@/lib/sistem';
 
 /** Un șantier din cele două documente ale inginerului. Cu `id`: documente mai noi pentru cel deschis, notările rămân. */
 export default function Santier() {
   const d = useDate(), { n } = useAzi(), c = useCulori(), inchide = useInchide(), { id } = useLocalSearchParams<{ id?: string }>(), vechi = id === String(d.id) && d.id ? d : null;
   const [grafic, setGrafic] = useState<{ fisier: string; doc: DocGrafic } | null>(null), [lista, setLista] = useState<{ fisier: string; doc: DocBani } | null>(null);
-  const [nume, setNume] = useState(''), [citesc, setCitesc] = useState<Document['fel'] | null>(null);
+  const [nume, setNume] = useState(''), [vad, setVad] = useState(false), [citesc, setCitesc] = useState<Document['fel'] | null>(null);
 
   const alege = async (fel: Document['fel']) => {
     try {
@@ -29,21 +30,15 @@ export default function Santier() {
   };
 
   const gata = () => {
-    const titlu = nume.trim() || 'Șantierul meu';
-    inchide();
-    dupaInchidere(() => {
-      if (!vechi) { puneSantier(facSantier(titlu, grafic!.doc, lista?.doc ?? null)); return; }
-      const nou = grafic ? facSantier(vechi.nume, grafic.doc, lista?.doc ?? null) : adaugBani(vechi.nume, vechi.lucrari, lista!.doc);
-      const exista = new Set(nou.lucrari.map((l) => l.id));
-      if (!lista) nou.articole = vechi.articole.map((a) => ({ ...a, lucrare: a.lucrare && exista.has(a.lucrare) ? a.lucrare : null }));
-      // Ce era notat pe lucrare, fără articole, trece pe articolele care apar acum sub ea.
-      const erau = new Set(vechi.articole.map((a) => a.id));
-      for (const a of nou.articole) {
-        const l = erau.has(a.id) ? undefined : vechi.lucrari.find((x) => x.id === a.lucrare), p = l ? parte(l, n, vechi) : 0;
-        if (p > 0) nou.stari[a.id] = Math.max(nou.stari[a.id] ?? 0, p * (a.cantitate ?? 10));
-      }
-      schimbaSantier(vechi.id, nou);
-    });
+    const titlu = nume.trim() || 'Șantierul meu', exista = (x: string) => d.santiere.some((s) => s.nume === x);
+    let unic = titlu;
+    for (let i = 2; exista(unic); i++) unic = `${titlu} (${i})`;
+    const nou = facSantier(vechi?.nume ?? unic, grafic?.doc ?? null, lista?.doc ?? null, vechi ?? undefined);
+    if (!vechi) { inchide(); dupaInchidere(() => puneSantier(nou)); return; }
+    const c = contopeste(vechi, { ...nou, areLista: !!lista }, n);
+    const pune = () => { inchide(); dupaInchidere(() => schimbaSantier(vechi.id, c.nou)); };
+    if (c.pierdute) intreaba('Unele lucrări nu mai apar', `${cate(c.pierdute, 'O notare e la o lucrare care nu mai e în documentele noi și nu se mai socotește.', 'notări sunt la lucrări care nu mai sunt în documentele noi și nu se mai socotesc.')} Rămân în Jurnal.`, 'Continuă', pune);
+    else pune();
   };
 
   const suma = lista ? bani(lista.doc.articole.map((a) => ({ ...a, lucrare: null, um: null, cantitate: null })), 0, { pornire: { zi: '', stari: {} }, notari: [] }).total : 0;
@@ -57,11 +52,12 @@ export default function Santier() {
     <Pagina>
       <Stack.Screen options={{ title: vechi ? 'Documente mai noi' : 'Șantier nou' }} />
       <T culoare="slab" style={{ paddingHorizontal: 20, paddingVertical: 12 }}>{vechi ? `${vechi.nume}. Ce ai notat rămâne.` : 'Alege cele două documente pe care le ai deja.'}</T>
-      {rand('grafic', 'Graficul de execuție', 'Din Microsoft Project', grafic && `${grafic.fisier} · ${nLucrari} lucrări`)}
-      {rand('bani', 'Lista cu banii', vechi || grafic ? 'Din Numbers sau Excel' : 'Din Numbers sau Excel. Se poate pune și mai târziu.', lista && `${lista.fisier} · ${numar(nArticole)} articole${suma ? `, ${inLei(suma)}` : ', fără prețuri'}`, true)}
+      {rand('grafic', 'Graficul de execuție', 'Din Microsoft Project', grafic && `${grafic.fisier} · ${cate(nLucrari, 'o lucrare', 'lucrări')}`)}
+      {rand('bani', 'Lista cu banii', vechi || grafic ? 'Din Numbers sau Excel' : 'Din Numbers sau Excel. Se poate pune și mai târziu.', lista && `${lista.fisier} · ${cate(nArticole, 'un articol', 'articole')}${suma ? `, ${inLei(suma)}` : ', fără prețuri'}`, true)}
       {lista?.doc.observatii.length ? (
-        <Pressable accessibilityRole="button" hitSlop={8} onPress={() => anunta('Ce am observat în listă', lista.doc.observatii.join('\n\n'))} style={{ paddingHorizontal: 20, paddingTop: 12 }}>
-          <T culoare="plan">{lista.doc.observatii.length === 1 ? 'Am o observație la listă' : `Am ${lista.doc.observatii.length} observații la listă`}</T>
+        <Pressable accessibilityRole="button" hitSlop={8} onPress={() => setVad(!vad)} style={{ paddingHorizontal: 20, paddingTop: 12 }}>
+          <T culoare="plan">{vad ? 'Ascunde observațiile' : `Am ${cate(lista.doc.observatii.length, 'o observație', 'observații')} la listă`}</T>
+          {vad ? lista.doc.observatii.map((o) => <T key={o} fel="mic" culoare="slab" style={{ paddingTop: 8 }}>{o}</T>) : null}
         </Pressable>
       ) : null}
       <View style={{ padding: 20, gap: 16 }}>
