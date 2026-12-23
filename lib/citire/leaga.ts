@@ -5,8 +5,8 @@ import type { ArticolBani, DocBani, DocGrafic, RandGrafic } from './tipuri.ts';
 
 // ---------- cuvinte
 
-const simplu = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/_/g, ' ');
-const cuvinte = (s: string) =>
+export const simplu = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/_/g, ' ');
+export const cuvinte = (s: string) =>
   simplu(s).replace(/\b(?:gips|ghips)[ -]?carton/g, 'gipscarton').replace(/\bplac[ai](?= (?:peste|din beton|de beton|beton))/g, 'planseu').split(/[^a-z0-9]+/).filter((x) => x.length > 1);
 
 /** Eticheta și începuturile de cuvânt care o dau. „=” cere cuvântul întreg. */
@@ -84,7 +84,7 @@ function etichete(c: string): string[] {
 }
 type Semne = Set<string>;
 /** Cuvinte care numesc o clădire sau o încăpere, nu o lucrare. */
-const CLADIRE = /^(hala|cladir|depozit|birou|administrativ|cabina|anexa|garaj|magazi|showroom|pavilion|restaurant|vestiar|rezervor|statie|foisor|piscina|atelier|hotel|scoala|gradinita|cantina|casa|vila|locuint)/;
+export const CLADIRE = /^(hala|cladir|depozit|birou|administrativ|cabina|anexa|garaj|magazi|showroom|pavilion|restaurant|vestiar|rezervor|statie|foisor|piscina|atelier|hotel|scoala|gradinita|cantina|casa|vila|locuint)/;
 const semne = (c: string[]): Semne => {
   const s: Semne = new Set();
   for (const x of c) {
@@ -103,7 +103,7 @@ const INCA = /^\s*(?:,|si|\+|&)\s*(?:corp(?:ul)?\s*)?c?(\d{1,2}|[a-h])(?![a-z0-9
 type Cod = { fel: string; nr: string; text: string };
 
 /** „CORP 4”, „Obiect 1”, „Corp C1”, „Tronson 2”. Clasele de beton (C25/30) nu sunt corpuri. */
-function coduri(t: string, scurt = true): Cod[] {
+export function coduri(t: string, scurt = true): Cod[] {
   const s = simplu(t), v: Cod[] = [];
   for (const m of s.matchAll(COD)) {
     // „Obiecte” nu e „obiect E”: litera trebuie să stea singură.
@@ -132,7 +132,7 @@ function nivelul(t: string): string {
 }
 
 const DE_PRISOS = /^(obiect|corp|cladir|bloc|lista|cantitat|deviz|lucrar|constructi|construire|general|extindere|existent|nou|noua|aferent|proiect|executi|executie|santier|etapa|faza|parter|etaj|demisol|subsol|mansarda|diverse|pentru|din|la|de|cu|si|al|ale|pe|in|rest|alte|total|categori|foaie|arh$|str$|rezist|curenti|tari|principal|secundar)/;
-const temaNume = (c: string) =>
+export const temaNume = (c: string) =>
   /^(birou|admin)/.test(c) ? 'birou' : /^(locui|vila)/.test(c) ? 'cas' : c.slice(0, Math.min(6, c.length - 1));
 const numeObiect = (t: string) =>
   cuvinte(t).filter((c) => /^[a-z]{3,}$/.test(c) && !DE_PRISOS.test(c) && !(etichete(c).length && !CLADIRE.test(c))).map(temaNume);

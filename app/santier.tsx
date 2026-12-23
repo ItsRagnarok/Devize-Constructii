@@ -1,5 +1,5 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { Buton, Icoana, Rand, T } from '@/componente/baza';
 import { useCulori } from '@/componente/culori';
@@ -8,10 +8,14 @@ import { Pagina } from '@/componente/Pagina';
 import { alegeDocument, type Document } from '@/lib/alegeDocument';
 import { bani, cate, inLei } from '@/lib/calcule';
 import { cateLucrari, facSantier, numeSantier } from '@/lib/citire/santier';
+import { verifica } from '@/lib/citire/potrivire';
 import { contopeste } from '@/lib/contopeste';
 import type { DocBani, DocGrafic } from '@/lib/citire/tipuri';
 import { puneSantier, schimbaSantier, useAzi, useDate } from '@/lib/date';
 import { anunta, dupaInchidere, intreaba } from '@/lib/sistem';
+
+const SPUNE = { da: 'Documentele se potrivesc', nu: 'Par de la șantiere diferite', nesigur: 'Verifică tu dacă sunt de la același șantier' };
+const CULOARE = { da: 'bine', nu: 'rosu', nesigur: 'text' } as const;
 
 /** Un șantier din cele două documente ale inginerului. Cu `id`: documente mai noi pentru cel deschis, notările rămân. */
 export default function Santier() {
@@ -29,6 +33,11 @@ export default function Santier() {
     } finally { setCitesc(null); }
   };
 
+  const potrivire = useMemo(() => verifica(grafic?.doc ?? null, lista?.doc ?? null, vechi), [grafic, lista, vechi]);
+  const incearca = () => {
+    if (potrivire?.raspuns === 'nu') intreaba(SPUNE.nu, `${potrivire.motiv} Dacă le pui împreună, întârzierea și banii vor fi greșite.`, 'Pune-le totuși', () => dupaInchidere(gata));
+    else gata();
+  };
   const gata = () => {
     const titlu = nume.trim() || 'Șantierul meu', exista = (x: string) => d.santiere.some((s) => s.nume === x);
     let unic = titlu;
@@ -60,6 +69,15 @@ export default function Santier() {
           {vad ? lista.doc.observatii.map((o) => <T key={o} fel="mic" culoare="slab" style={{ paddingTop: 8 }}>{o}</T>) : null}
         </Pressable>
       ) : null}
+      {potrivire && !citesc ? (
+        <View accessible accessibilityLiveRegion="polite" style={{ flexDirection: 'row', gap: 12, paddingHorizontal: 20, paddingTop: 16 }}>
+          <Icoana nume={potrivire.raspuns === 'da' ? 'checkmark.circle.fill' : 'exclamationmark.triangle.fill'} web={potrivire.raspuns === 'da' ? 'check_circle' : 'warning'} culoare={CULOARE[potrivire.raspuns]} marime={24} />
+          <View style={{ flex: 1, gap: 2 }}>
+            <T fel="tare" culoare={CULOARE[potrivire.raspuns]}>{SPUNE[potrivire.raspuns]}</T>
+            {potrivire.motiv ? <T fel="mic" culoare="slab">{potrivire.motiv}</T> : null}
+          </View>
+        </View>
+      ) : null}
       <View style={{ padding: 20, gap: 16 }}>
         {grafic && !vechi ? (
           <View style={{ gap: 6 }}>
@@ -68,7 +86,7 @@ export default function Santier() {
               style={{ backgroundColor: c.camp, color: c.text, borderRadius: 10, minHeight: 50, paddingHorizontal: 14, fontSize: 17 }} />
           </View>
         ) : null}
-        <Buton text={vechi ? 'Folosește documentele astea' : 'Adaugă șantierul'} onPress={gata} inactiv={!!citesc || (vechi ? !grafic && !lista : !grafic)} />
+        <Buton text={vechi ? 'Folosește documentele astea' : 'Adaugă șantierul'} onPress={incearca} inactiv={!!citesc || (vechi ? !grafic && !lista : !grafic)} />
       </View>
     </Pagina>
   );

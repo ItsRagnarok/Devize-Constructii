@@ -17,7 +17,7 @@ Se notează articolul din lista cu banii, cu unitatea lui. Banii ies exact din a
 ## Ecranele
 
 - **Începutul**: „Adaugă șantierul” sau „Încearcă un exemplu”.
-- **Șantier nou**: cele două documente și numele. Lista cu banii se poate pune și mai târziu.
+- **Șantier nou**: cele două documente și numele. Lista cu banii se poate pune și mai târziu. Aplicația verifică dacă documentele sunt de la același șantier, după clădirile și numele din ele, și spune de ce. Dacă par diferite, întreabă înainte să le pună împreună.
 - **Șantiere**: lista lor, trecerea de la unul la altul, documente mai noi, ștergere.
 - **Ce e gata acum?**: lucrările care trebuiau terminate și cele în lucru. Bifă sau „Cât?”. Ce scrie executat în lista cu banii e deja pus.
 - **Azi**: zilele de întârziere, două bare (graficul cere, ai făcut), „Notează ce ai făcut”, lucrările în lucru. Apăsare pe o lucrare: direct la „cât” sau la articolele ei.
