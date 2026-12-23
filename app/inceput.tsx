@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { Image, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Buton, Icoana, T } from '@/componente/baza';
 import { useCulori } from '@/componente/culori';
@@ -28,7 +28,11 @@ export default function Inceput() {
   const exemplu = () => { const g = graficExemplu(zi); puneGrafic(g.nume, g.lucrari, g.stari); setAles(true); };
 
   return (
-    <ScrollView style={{ backgroundColor: c.fundal }} contentContainerStyle={{ flexGrow: 1, paddingTop: i.top + 48, paddingBottom: i.bottom + 24, paddingHorizontal: 24, width: '100%', maxWidth: 520, alignSelf: 'center' }}>
+    <ScrollView style={{ backgroundColor: c.fundal }} contentContainerStyle={{ flexGrow: 1, paddingTop: i.top + 28, paddingBottom: i.bottom + 24, paddingHorizontal: 24, width: '100%', maxWidth: 520, alignSelf: 'center' }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingBottom: 28 }}>
+        <Image source={require('@/assets/icon.png')} style={{ width: 48, height: 48, borderRadius: 10 }} accessible={false} />
+        <T fel="titlu">PolyX</T>
+      </View>
       <T fel="urias" accessibilityRole="header">Ești la timp cu lucrarea?</T>
       <View style={{ gap: 28, paddingTop: 40, paddingBottom: 40, flex: 1 }}>
         <Sursa icoana={<Icoana nume="calendar" web="calendar_month" culoare="plan" marime={32} />} titlu="Graficul spune ce trebuie făcut" sub="E un fișier pe care îl primești și îl alegi din telefon, o singură dată." />

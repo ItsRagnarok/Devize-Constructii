@@ -13,6 +13,11 @@
     ],
     "ios": {
       "supportsTablet": false,
+      "icon": {
+        "light": "./assets/icon.png",
+        "dark": "./assets/icon-noapte.png",
+        "tinted": "./assets/icon-ton.png"
+      },
       "bundleIdentifier": "ro.polyx.app",
       "infoPlist": {
         "CFBundleDevelopmentRegion": "ro",
