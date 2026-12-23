@@ -35,12 +35,13 @@ function Lista() {
     }
     return r;
   };
-  const toateGata = trecute.every(eGata);
+  // Debifarea apare doar după ce a apăsat el „Bifează tot”, ca să nu șteargă ce a venit din documente.
+  const toateGata = trecute.every(eGata), [amBifat, setAmBifat] = useState(false);
   const bifeazaTot = () => {
     const x: Record<string, number | null> = Object.assign({}, ...trecute.filter((l) => eGata(l) === toateGata).map((l) => toata(l, !toateGata)));
     const nou = { ...d, pornire: { ...d.pornire, stari: Object.fromEntries(Object.entries({ ...stari, ...x }).map(([k, v]) => [k, v ?? 0])) } };
     const plus = bani(d.articole, azi.n, nou).facut - bani(d.articole, azi.n, d).facut;
-    if (plus > 1) intreaba('Bifezi tot?', `Articolele acestor lucrări trec ca făcute și în bani: încă ${inLei(plus)} față de lista ta.`, 'Bifează tot', () => puneStari(x)); else puneStari(x);
+    if (plus > 1) intreaba('Bifezi tot?', `Articolele acestor lucrări trec ca făcute și în bani: încă ${inLei(plus)} față de lista ta.`, 'Bifează tot', () => { puneStari(x); setAmBifat(true); }); else { puneStari(x); setAmBifat(!toateGata); }
   };
   const partial = (l: Lucrare) => {
     if (eGata(l) || !facuta(l)) return '';
@@ -70,9 +71,11 @@ function Lista() {
         <>
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', paddingRight: 20 }}>
             <Sectiune>Trebuiau terminate</Sectiune>
-            <Pressable accessibilityRole="button" hitSlop={10} onPress={bifeazaTot} style={{ paddingBottom: 8 }}>
-              <T culoare="plan">{toateGata ? 'Debifează tot' : 'Bifează tot'}</T>
-            </Pressable>
+            {toateGata && !amBifat ? null : (
+              <Pressable accessibilityRole="button" hitSlop={10} onPress={bifeazaTot} style={{ paddingBottom: 8 }}>
+                <T culoare="plan">{toateGata ? 'Debifează tot' : 'Bifează tot'}</T>
+              </Pressable>
+            )}
           </View>
           {trecute.map(rand)}
         </>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Project xmlns="http://schemas.microsoft.com/project"><Title>Grafic de execuție</Title><Tasks>
+<Task><UID>0</UID><ID>0</ID><Name>Grafic</Name><OutlineLevel>0</OutlineLevel><Start>2026-12-01T08:00:00</Start><Finish>2027-01-29T17:00:00</Finish><Summary>1</Summary><PercentComplete>0</PercentComplete></Task>
+<Task><UID>1</UID><ID>1</ID><Name>Școala Izvoru Alb</Name><OutlineLevel>1</OutlineLevel><Start>2026-12-01T08:00:00</Start><Finish>2027-01-29T17:00:00</Finish><Summary>1</Summary><PercentComplete>0</PercentComplete></Task>
+<Task><UID>2</UID><ID>2</ID><Name>Arhitectură Corp A</Name><OutlineLevel>2</OutlineLevel><Start>2026-12-01T08:00:00</Start><Finish>2027-01-29T17:00:00</Finish><Summary>1</Summary><PercentComplete>0</PercentComplete></Task>
+<Task><UID>3</UID><ID>3</ID><Name>Pereți din gips-carton</Name><OutlineLevel>3</OutlineLevel><Start>2026-12-01T08:00:00</Start><Finish>2027-01-29T17:00:00</Finish><Summary>0</Summary><PercentComplete>0</PercentComplete></Task>
+<Task><UID>4</UID><ID>4</ID><Name>Pardoseli din gresie</Name><OutlineLevel>3</OutlineLevel><Start>2026-12-01T08:00:00</Start><Finish>2027-01-29T17:00:00</Finish><Summary>0</Summary><PercentComplete>0</PercentComplete></Task>
+<Task><UID>5</UID><ID>5</ID><Name>Organizare depozit</Name><OutlineLevel>3</OutlineLevel><Start>2026-12-01T08:00:00</Start><Finish>2027-01-29T17:00:00</Finish><Summary>0</Summary><PercentComplete>0</PercentComplete></Task>
+</Tasks></Project>

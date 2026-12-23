@@ -10,11 +10,11 @@ appId: ro.polyx.app
 - tapOn: 'Închide'
 - extendedWaitUntil: { visible: 'Încearcă un exemplu', timeout: 10000 }
 - tapOn: 'Încearcă un exemplu'
-- extendedWaitUntil: { visible: 'Bifează tot', timeout: 15000 }
+- extendedWaitUntil: { visible: 'Trebuiau terminate', timeout: 15000 }
 - takeScreenshot: 02-gata
 - stopApp
 - launchApp
-- extendedWaitUntil: { visible: 'Bifează tot', timeout: 30000 }
+- extendedWaitUntil: { visible: 'Trebuiau terminate', timeout: 30000 }
 - takeScreenshot: 03-redeschis
 - scrollUntilVisible: { element: 'Începem', direction: DOWN }
 - tapOn: 'Începem'
