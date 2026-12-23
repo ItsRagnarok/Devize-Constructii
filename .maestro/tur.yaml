@@ -72,7 +72,8 @@ appId: ro.polyx.app
 - takeScreenshot: 16-modifica
 - tapOn: 'Închide'
 - waitForAnimationToEnd
-- tapOn: 'Azi'
+- tapOn: { point: '13%,93%' }
+- extendedWaitUntil: { visible: 'Notează ce ai făcut', timeout: 10000 }
 - tapOn: 'Șantiere'
 - extendedWaitUntil: { visible: 'Șantier nou', timeout: 10000 }
 - takeScreenshot: 17-santiere

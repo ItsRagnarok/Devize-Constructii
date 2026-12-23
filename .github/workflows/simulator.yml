@@ -26,12 +26,25 @@ jobs:
       - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm }
       - run: npm ci --no-audit --no-fund
-      - run: npx expo prebuild -p ios --no-install
-      - run: cd ios && pod install
+      # Partea nativă se construiește doar când se schimbă bibliotecile. Altfel se pune codul nou în aplicația păstrată.
+      - id: gata
+        uses: actions/cache/restore@v4
+        with: { path: build/Build/Products/Release-iphonesimulator/PolyX.app, key: "polyx-sim-${{ matrix.mac }}-${{ hashFiles('package-lock.json', 'app.json', 'assets/**') }}" }
+      - if: steps.gata.outputs.cache-hit != 'true'
+        run: npx expo prebuild -p ios --no-install && cd ios && pod install
       - name: Construiește
+        if: steps.gata.outputs.cache-hit != 'true'
         run: |
           xcodebuild -workspace ios/PolyX.xcworkspace -scheme PolyX -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build ARCHS=$(uname -m) ONLY_ACTIVE_ARCH=YES > jurnal.txt 2>&1 || { grep -E 'error:|FAILED' jurnal.txt | head -40; tail -60 jurnal.txt; exit 1; }
+      - if: steps.gata.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with: { path: build/Build/Products/Release-iphonesimulator/PolyX.app, key: "${{ steps.gata.outputs.cache-primary-key }}" }
+      - name: Pune codul nou
+        if: steps.gata.outputs.cache-hit == 'true'
+        run: |
+          A=build/Build/Products/Release-iphonesimulator/PolyX.app
+          npx expo export:embed --platform ios --dev false --minify false --reset-cache --bytecode true --entry-file node_modules/expo-router/entry.js --bundle-output $A/main.jsbundle --assets-dest $A
       - name: Pornește și parcurge
         run: |
           mkdir -p poze

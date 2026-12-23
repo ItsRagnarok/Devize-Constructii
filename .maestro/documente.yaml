@@ -9,15 +9,26 @@ appId: ro.polyx.app
 - waitForAnimationToEnd: { timeout: 8000 }
 - takeScreenshot: 31-fisiere
 - tapOn: { text: 'Browse|Răsfoire|Răsfoiți', optional: true }
-- tapOn: { text: 'On My iPhone|Pe iPhone.*', optional: true }
-- waitForAnimationToEnd: { timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 8000 }
 - takeScreenshot: 32-fisiere
-- tapOn: 'Grafic-proba.*'
+- tapOn: { point: '18%,28%' }
+- waitForAnimationToEnd: { timeout: 8000 }
+- takeScreenshot: 32b-ales
+- runFlow:
+    when: { visible: 'Recents' }
+    commands:
+      - tapOn: { text: 'Grafic-proba.mpp, mpp.*', retryTapIfNoChange: true }
 - extendedWaitUntil: { visible: '.*3 lucrări.*', timeout: 20000 }
 - takeScreenshot: 33-grafic
 - tapOn: 'Lista cu banii.*'
 - waitForAnimationToEnd: { timeout: 8000 }
-- tapOn: 'Lista-proba.*'
+- takeScreenshot: 33b-fisiere
+- tapOn: { point: '50%,28%' }
+- waitForAnimationToEnd: { timeout: 8000 }
+- runFlow:
+    when: { visible: 'Recents' }
+    commands:
+      - tapOn: { text: 'Lista-proba, xlsx.*', retryTapIfNoChange: true }
 - extendedWaitUntil: { visible: '.*Documentele se potrivesc.*', timeout: 20000 }
 - takeScreenshot: 34-potrivire
 - tapOn: 'Adaugă șantierul'
