@@ -72,7 +72,7 @@ function aproape(c: string, r: string): boolean {
 }
 const NIMIC: string[] = [];
 const memorie = new Map<string, string[]>();
-function etichete(c: string): string[] {
+export function etichete(c: string): string[] {
   const m = memorie.get(c);
   if (m) return m;
   const L = RADACINI.get(c[0]) ?? [];
