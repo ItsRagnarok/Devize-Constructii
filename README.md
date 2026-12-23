@@ -1,9 +1,8 @@
-# Jurnal de șantier
+# Aplicația de șantier (nume în lucru)
 
 Aplicație iPhone: inginerul notează zilnic ce s-a făcut, iar procentele, graficul și banii se calculează singure.
 
-- `prototip/`: prototip care merge în browser, cu date inventate. `motor.js` are calculele și înțelegerea textului.
-- `docs/PROPUNERE-2.md`: ce propune prototipul și de ce.
-- `docs/SPECIFICATIE.md`, `docs/ecrane/`: prima variantă.
+Suntem la planificare. Încă nu există cod de aplicație.
 
-Teste: `node --test prototip/motor.test.js`
+- `docs/SPECIFICATIE.md`, `docs/ecrane/`: prima variantă, dinainte de replanificare.
+- `date-exemplu/lucrare.json`: date inventate.
