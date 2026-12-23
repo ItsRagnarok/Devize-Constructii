@@ -22,3 +22,13 @@ t('am terminat = tot ce a rămas', () => A.deepEqual(I('am terminat canalizarea'
 t('mii', () => A.deepEqual(I('1.200 m cabluri'), [['cabluri', 1200]]));
 t('fără cantitate rămâne de completat, necunoscut rămâne necunoscut', () => { A.deepEqual(I('vopsitorie'), [['vopsitorie', null]]); A.deepEqual(I('30 mp xyzw'), [[null, 30]]); A.deepEqual(I('  '), []); A.deepEqual(I('am'), []); });
 t('unitatea alege între articole asemănătoare', () => { A.equal(I('20 mp beton')[0][0], 'pavaj'); A.equal(I('20 mc beton')[0][0], 'beton'); });
+t('lista zilei: din fazele începute, cu ținte care ajung la termen', () => {
+  const L = M.deLucru(faze, log, azi), f = (id) => faze.find((x) => x.id === id);
+  A.ok(L.length > 2 && L.length <= 6); A.ok(L.every((x) => x.tinta > 0 && f(x.faza).inceput <= azi)); A.ok(!L.some((x) => ['fundatie', 'electrice', 'platforma'].includes(x.faza)));
+  const p = L.find((x) => x.a === 'pereti'); A.equal(p.facut, 12); A.ok(p.tinta * T.faze.find((x) => x.id === 'arhitectura').ramase >= 420 - 155);
+});
+t('ținta nu se mișcă în timpul zilei', () => {
+  const a = M.deLucru(faze, log, azi), b = M.deLucru(faze, [...log, { id: 9e3, a: 'pereti', d: azi, q: 200 }], azi);
+  A.deepEqual(a.map((x) => [x.a, x.tinta]), b.map((x) => [x.a, x.tinta])); A.equal(b.find((x) => x.a === 'pereti').facut, 212);
+});
+t('ținta zilnică', () => { A.equal(M.peZi(6, 8, 'buc'), 1); A.equal(M.peZi(265, 18, 'm²'), 15); A.equal(M.peZi(3, 2, 'm'), 1.5); A.equal(M.peZi(40, 0, 'm'), 40); A.equal(M.peZi(0, 5, 'm'), 0); });

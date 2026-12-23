@@ -36,3 +36,15 @@ Minimum, pentru fiecare listă de lucrări: **data de început și data de final
 ## Aspect, cerut de Emanuel
 
 Fără forme rotunjite: colțuri drepte (cel mult 3 px), liste pe toată lățimea, linii subțiri în loc de carduri și umbre, pătrate care se umplu în loc de inele, meniu drept jos. Pe iPhone-urile noi meniul standard Apple e o pastilă rotunjită, deci aplicația va avea nevoie de meniu propriu în loc de `NativeTabs`.
+
+## De lucru azi (varianta curentă)
+
+Graficul mare rămâne pe calculator. Telefonul arată doar lucrul de azi, primește cantitățile și spune dacă e în grafic.
+
+- Lista zilei: din fiecare fază începută, cel mult două articole, întâi cele deja începute. Cel mult 6 în total, întâi fazele cele mai întârziate.
+- Ținta = ce rămăsese până ieri / zile lucrătoare până la termen. Nu se schimbă în timpul zilei.
+- Apăsare pe o lucrare: „Ținta”, „Tot” sau altă cantitate. Câmpul de jos primește fraze.
+- La „Lucrare”: hala, graficul și „Copiază procentele pentru birou”.
+- La ora 17, dacă nu s-a notat nimic: mesaj în pagină. Notificarea adevărată vine doar cu aplicația nativă.
+
+**Presupuneri de confirmat cu inginerul:** folosește eDevize sau ceva asemănător; are termene pe faze; vrea ținte zilnice; pe șantier se lucrează de luni până vineri.

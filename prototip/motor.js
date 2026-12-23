@@ -46,6 +46,23 @@ const Motor = (() => {
     return v ? x / v : 0;
   }
 
+  // Cât trebuie făcut pe zi, rotunjit în sus la ceva ce se poate măsura pe șantier.
+  const peZi = (rest, zile, um) => {
+    if (!(rest > 0)) return 0;
+    const r = zile > 0 ? rest / zile : rest;
+    return Math.min(rest, um === 'buc' || r >= 10 ? Math.ceil(r - 1e-9) : Math.ceil(r * 10 - 1e-9) / 10);
+  };
+  // Lista zilei. Se calculează din ce era făcut până ieri, ca ținta să nu se miște în timp ce notezi.
+  // Din fiecare fază începută: cel mult două articole, întâi cele deja începute, apoi cele mai valoroase.
+  function deLucru(faze, log, azi, max = 6) {
+    const T = calcul(faze, log.filter((e) => e.d < azi), azi), f0 = {};
+    log.forEach((e) => { if (e.d === azi) f0[e.a] = (f0[e.a] || 0) + e.q; });
+    return T.faze.filter((f) => f.durata && f.inceput <= azi && f.stare !== 'gata').sort((a, b) => (b.stare === 'depasit') - (a.stare === 'depasit') || b.urma - a.urma).flatMap((f) => {
+      const c = f.art.filter((a) => a.rest > 0).sort((a, b) => b.rest * b.pret - a.rest * a.pret), inc = c.filter((a) => a.exec > 0);
+      return (inc.length ? inc : c).slice(0, 2).map((a) => ({ a: a.id, faza: f.id, tinta: peZi(a.rest, f.ramase, a.um), facut: f0[a.id] || 0 }));
+    }).slice(0, max);
+  }
+
   // ---- „30 mp gips-carton, 12 grinzi și am terminat săpătura” -> notări
   const curat = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/²/g, '2').replace(/³/g, '3');
   const UNIT = { m2: 'm²', mp: 'm²', metripatrati: 'm²', m3: 'm³', mc: 'm³', metricubi: 'm³', cubi: 'm³', kg: 'kg', kilograme: 'kg', kile: 'kg', kil: 'kg', tone: 't', tona: 't', t: 't', buc: 'buc', bucati: 'buc', bucata: 'buc', m: 'm', ml: 'm', metri: 'm', metru: 'm' };
@@ -118,6 +135,6 @@ const Motor = (() => {
       return { brut: w.join(' '), a: a ? a.id : null, q, um, nesigur: !!(g[1] && g[0].s - g[1].s < 0.5), alte: g.slice(0, 4).map((x) => x.a.id), umDiferit: !!(a && um && a.um !== um) };
     }).filter(Boolean);
   }
-  return { iso, data, plus, zile, lucratoare, calcul, planificat, procent, curat, numar, cauta, intelege };
+  return { iso, data, plus, zile, lucratoare, calcul, planificat, procent, peZi, deLucru, curat, numar, cauta, intelege };
 })();
 if (typeof module !== 'undefined') module.exports = Motor;

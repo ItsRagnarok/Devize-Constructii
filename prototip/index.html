@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <title>Jurnal de șantier</title>
-<meta name="claude:search" content="Prototip de aplicație iPhone pentru un inginer de șantier. Scrii sau dictezi ce s-a făcut azi, iar hala desenată pe planșa albastră se umple și procentele, graficul și banii se recalculează. Trei pagini: Azi, Lucrarea, Luna. Cunoscut și ca jurnal de șantier, situație de lucrări, grafic de execuție.">
+<meta name="claude:search" content="Prototip de aplicație iPhone pentru un inginer de șantier. Deschide pe lista de lucru a zilei, cu ținte calculate din graficul de execuție. Apeși pe o lucrare sau scrii ce s-a făcut, iar procentele, graficul și banii se recalculează. Trei pagini: Zile, Lucrare, Luna. Cunoscut și ca jurnal de șantier, situație de lucrări, grafic de execuție.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
-:root{--r:3px;color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#000,#fff);--mut:light-dark(#636368,#a1a1a8);--line:light-dark(#e2e2e7,#38383a);--fill:light-dark(#e6e6eb,#3a3a3d);--acc:#ff6a2b;--accT:light-dark(#b23c06,#ff8d5c);--red:light-dark(#c4001a,#ff6961);--ok:light-dark(#1b7a3a,#4cd471);--plan:light-dark(#1d4fb0,#12306f);--plan2:light-dark(#2a62cc,#1a4391);--desk:light-dark(#dfe5f0,#0b1120)}
+:root{--r:8px;color-scheme:light dark;--bg:light-dark(#fff,#000);--card:light-dark(#fff,#000);--ink:light-dark(#000,#fff);--mut:light-dark(#636368,#a1a1a8);--line:light-dark(#e2e2e7,#38383a);--fill:light-dark(#e6e6eb,#3a3a3d);--acc:#ff6a2b;--accT:light-dark(#b23c06,#ff8d5c);--red:light-dark(#c4001a,#ff6961);--ok:light-dark(#1b7a3a,#4cd471);--plan:light-dark(#1d4fb0,#12306f);--plan2:light-dark(#2a62cc,#1a4391);--desk:light-dark(#dfe5f0,#0b1120)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -27,7 +27,7 @@ small{font-size:14px;color:var(--mut);display:block}
 .in{padding:20px 16px 0;display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
 .card{background:var(--card);border-radius:var(--r);overflow:hidden}.pad{padding:18px}
 .row{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:10px 16px;border-top:1px solid var(--line)}.row:first-child{border-top:0}
-.row>span:not(.r,.sq),.g{flex:1}.r{text-align:right;flex:none}.num{font-variant-numeric:tabular-nums}
+.g{flex:1}.r{text-align:right;flex:none}.num{font-variant-numeric:tabular-nums}
 .red{color:var(--red)}.ok{color:var(--ok)}
 .hero{background:var(--plan);color:#fff;padding:calc(18px + var(--top)) 0 20px;background-image:linear-gradient(#ffffff12 1px,transparent 1px),linear-gradient(90deg,#ffffff12 1px,transparent 1px);background-size:22px 22px;border-radius:var(--r)}
 .hero .t{padding:0 20px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}.hero h1{font-size:28px;letter-spacing:-.6px;white-space:nowrap}.hero .t span{font-size:15px;color:#dbe6ff}
@@ -82,14 +82,36 @@ textarea{width:100%;border:0;outline:0;resize:none;background:none;font-size:22p
 .trk{height:16px}.cal{gap:2px}.dot{width:5px;height:34px}
 .sq{width:42px;height:42px;flex:none;border:1.5px solid var(--c);display:flex;align-items:flex-end}.sq i{width:100%;background:var(--c)}
 @media(max-width:359px){.tabs button{width:auto}}
+/* Jurnalul: ziua e ecranul principal, câmpul de notat stă jos. */
+.page{padding-top:calc(62px + var(--top))}
+.tabs{top:0;bottom:auto;padding:calc(12px + var(--top)) 16px 8px;border:0;background:var(--bg);display:flex}
+.tabs>div{flex:1;display:flex;padding:2px;background:var(--fill);border-radius:var(--r)}
+.tabs button,.tabs button[aria-current=page]{flex:1;height:38px;margin:0;border:0;border-radius:6px;font-size:15px;color:var(--mut)}.tabs button[aria-current=page]{background:light-dark(#fff,#6a6a6f);color:var(--ink)}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:4px 12px 10px}
+.wk button{border-radius:7px;padding:7px 0 8px;display:grid;justify-items:center;gap:2px;text-align:center}.wk button:disabled{color:var(--mut);cursor:default}.wk small{font-size:13px;line-height:16px}.wk b{font-size:20px;line-height:25px;font-weight:600}
+.wk em{width:26px;height:22px;display:flex;align-items:flex-end}.wk em i{width:100%;background:var(--acc)}.wk .on{background:var(--ink);color:var(--bg)}.wk .on small{color:inherit}
+.s3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--line)}.s3 div{padding:11px 0 11px 16px;border-left:1px solid var(--line)}.s3 div:first-child{border:0}.s3 b{display:block;font-size:22px;letter-spacing:-.6px;line-height:28px}
+.dh{display:flex;align-items:center;padding:12px 8px 0 16px}.dh h1{flex:1;font-size:26px;letter-spacing:-.6px;line-height:1.15}
+.in{padding-top:14px;gap:24px}h2{display:flex;justify-content:space-between;align-items:baseline;gap:10px}h2 small{font-weight:400;font-size:15px}
+.bx{width:30px;height:30px;flex:none;border:2px solid var(--mut);border-radius:6px;display:flex;align-items:flex-end;overflow:hidden}.bx i{width:100%;background:var(--acc)}.bx.ok{background:var(--ok);border-color:var(--ok);color:var(--bg);align-items:center;justify-content:center}.bx .i{width:20px;height:20px;stroke-width:3}
+.row>span:not(.r,.sq,.bx){flex:1}.row .r b{font-size:19px}
+.ft{position:absolute;left:0;right:0;bottom:0;padding:9px 12px calc(12px + var(--bot)) 16px;background:var(--bg);border-top:1px solid var(--line);display:flex;gap:10px;z-index:3}.ft[hidden]{display:none}
+.ft button{height:48px;border-radius:var(--r)}.ft .fld{flex:1;border:1px solid var(--mut);padding:0 13px;color:var(--mut)}.ft .mc{width:50px;background:var(--acc);color:#000;display:grid;place-items:center}
+.toast{bottom:calc(84px + var(--bot))}.toast small{color:inherit;opacity:.85}
+.note{margin:14px 16px 0;padding:11px 14px;border-radius:var(--r);background:light-dark(#fff0e8,#3a1f12);font-size:15px}
+.hero{padding-top:12px}.big b{font-size:50px}.alt{margin:0 16px;min-height:48px;border:1px solid var(--mut);border-radius:var(--r);text-align:center;font-weight:600}
+.sheet{border-radius:10px 10px 0 0}.sb .card.pad:first-child{border-top:0}
+.trk i,.trk i i,.bar i{border-radius:0}
+.sb.scurt{flex:none;padding-bottom:4px}
 </style>
 </head>
 <body>
 <div class="stage">
-<aside class="info"><h1>Jurnal de șantier</h1><p>Prototip care merge de-adevăratelea. Încearcă una dintre ele, apoi apasă Salvează și urmărește hala.</p><div id="tryb"></div><p style="font-size:14px;margin-top:18px">Toate cifrele sunt inventate.</p></aside>
+<aside class="info"><h1>Jurnal de șantier</h1><p>Prototip care merge de-adevăratelea. Apasă pe o lucrare din „De lucru azi” sau încearcă una dintre fraze.</p><div id="tryb"></div><p style="font-size:14px;margin-top:18px">Toate cifrele sunt inventate.</p></aside>
 <main class="app" id="app">
 <div class="page" id="page"></div>
 <nav class="tabs" id="tabs"></nav>
+<div class="ft" id="ft"><button class="fld" data-do="noteaza">Scrie ce s-a făcut</button><button class="mc" data-do="noteaza" aria-label="Dictează"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11.5a6 6 0 0 0 12 0M12 17.5V21"/></svg></button></div>
 <div class="veil" id="veil" data-do="inchide"></div>
 <section class="sheet" id="sheet" role="dialog" aria-modal="true" inert></section>
 <div class="toast" id="toast" role="status"></div>
