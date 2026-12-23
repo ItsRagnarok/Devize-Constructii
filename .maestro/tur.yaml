@@ -4,6 +4,11 @@ appId: ro.polyx.app
     clearState: true
 - extendedWaitUntil: { visible: 'Încearcă un exemplu', timeout: 60000 }
 - takeScreenshot: 01-inceput
+- tapOn: 'Adaugă șantierul'
+- extendedWaitUntil: { visible: 'Graficul de execuție.*', timeout: 10000 }
+- takeScreenshot: 01b-santier-nou
+- tapOn: 'Închide'
+- extendedWaitUntil: { visible: 'Încearcă un exemplu', timeout: 10000 }
 - tapOn: 'Încearcă un exemplu'
 - extendedWaitUntil: { visible: 'Bifează tot', timeout: 15000 }
 - takeScreenshot: 02-gata
@@ -44,6 +49,14 @@ appId: ro.polyx.app
 - tapOn: 'Tot'
 - waitForAnimationToEnd
 - takeScreenshot: 12-grafic-tot
+- tapOn: 'Bani'
+- waitForAnimationToEnd
+- takeScreenshot: 12b-bani
+- tapOn: 'Corp 2.*'
+- extendedWaitUntil: { visible: 'Pereți de compartimentare.*', timeout: 10000 }
+- tapOn: 'Pereți de compartimentare.*'
+- extendedWaitUntil: { visible: 'Ce ai notat', timeout: 10000 }
+- takeScreenshot: 12c-articol
 - tapOn: 'Jurnal'
 - waitForAnimationToEnd
 - takeScreenshot: 13-jurnal
@@ -57,3 +70,9 @@ appId: ro.polyx.app
 - tapOn: 'Pereți de compartimentare, Corp 2.*'
 - extendedWaitUntil: { visible: 'Șterge notarea', timeout: 10000 }
 - takeScreenshot: 16-modifica
+- tapOn: 'Închide'
+- waitForAnimationToEnd
+- tapOn: 'Azi'
+- tapOn: 'Șantiere'
+- extendedWaitUntil: { visible: 'Șantier nou', timeout: 10000 }
+- takeScreenshot: 17-santiere

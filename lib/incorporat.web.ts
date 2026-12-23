@@ -1,4 +1,4 @@
-import type { Grafic } from './grafic';
+import type { SantierNou } from './tipuri';
 
-/** Proba din browser e publică, deci nu are niciodată un grafic adevărat înăuntru. */
-export const incorporat = null as Grafic | null;
+/** Proba din browser e publică, deci nu are niciodată un șantier adevărat înăuntru. */
+export const incorporat = null as SantierNou | null;

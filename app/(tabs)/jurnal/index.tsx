@@ -4,7 +4,7 @@ import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { Buton, Icoana, Rand, Sectiune, T } from '@/componente/baza';
 import { useCulori } from '@/componente/culori';
 import { Pagina } from '@/componente/Pagina';
-import { cat, nrZi, numeZi, raport } from '@/lib/calcule';
+import { cat, gaseste, nrZi, numeZi, raport } from '@/lib/calcule';
 import { sterge, useAzi, useDate } from '@/lib/date';
 import { trimite } from '@/lib/sistem';
 
@@ -27,7 +27,7 @@ export default function Jurnal() {
               ) : null}
             </View>
             {N.map((x, i) => {
-              const l = d.lucrari.find((y) => y.id === x.lucrare);
+              const l = gaseste(d, x.lucrare);
               if (!l) return null;
               return (
                 <Swipeable key={x.id} friction={1.5} rightThreshold={40} overshootRight={false} renderRightActions={() => (

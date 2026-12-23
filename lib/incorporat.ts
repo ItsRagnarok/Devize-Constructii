@@ -1,10 +1,11 @@
 import { File, Paths } from 'expo-file-system';
-import { citesteGrafic, type Grafic } from './grafic';
+import { citesteSantier } from './grafic';
+import type { SantierNou } from './tipuri';
 
-/** Graficul pus în aplicație la pregătirea ei pentru un inginer anume. Fără el, graficul se alege din telefon. */
-export const incorporat: Grafic | null = (() => {
+/** Șantierul pus în aplicație la pregătirea ei pentru un inginer anume. Fără el, aplicația pornește goală. */
+export const incorporat: SantierNou | null = (() => {
   try {
-    const f = new File(Paths.bundle, 'grafic.polyx.json');
-    return f.exists ? citesteGrafic(f.textSync()) : null;
+    const f = new File(Paths.bundle, 'santier.polyx.json');
+    return f.exists ? citesteSantier(f.textSync()) : null;
   } catch { return null; }
 })();

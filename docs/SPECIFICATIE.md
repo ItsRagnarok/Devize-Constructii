@@ -1,21 +1,28 @@
 # Specificație PolyX, versiunea 1
 
-Replanificată după răspunsurile inginerului. Dorința lui unică: progresul zilnic, săptămânal și lunar față de graficul de execuție. Varianta veche, cu bani și faze, e mai jos, doar ca istoric.
+Inginerul are mereu mai multe lucrări. La fiecare ține două documente, completate azi separat: graficul de execuție (Microsoft Project) și lista cu banii (Numbers sau Excel). Aplicația le citește pe amândouă, el notează o singură dată pe zi, iar întârzierea și banii se calculează. Varianta veche e mai jos, doar ca istoric.
 
 ## De unde vin datele
 
-1. **Graficul**: ce lucrări sunt, unde, când încep, când trebuie gata și, unde se știe, cantitatea. Se aduce o dată, dintr-un fișier PolyX ales din telefon. Fișierul îl pregătim noi din Microsoft Project și nu intră în codul public.
-2. **Ce era gata la început**: se bifează o dată.
+1. **Graficul de execuție**: ce lucrări sunt, unde, când încep, când trebuie gata. Se citește direct din fișierul `.mpp` sau din XML-ul salvat de Project.
+2. **Lista cu banii**: articolele, cantitățile, prețurile și cât era deja executat. Se citește direct din `.numbers` sau `.xlsx`.
 3. **Notările**: ce s-a făcut în fiecare zi. Doar asta se completează zilnic.
 
-Aplicația le compară. Nu ia nimic de pe internet.
+Citirea se face în telefon, fără internet. Documentele se aleg o dată la fiecare șantier nou. Când apar variante mai noi, se pun peste, iar notările rămân. Primul șantier poate veni deja în aplicație (`santier.polyx.json`, adăugat la pregătirea ei, niciodată în codul public).
+
+## Cum se leagă cele două documente
+
+Se notează articolul din lista cu banii, cu unitatea lui. Banii ies exact din articol. Articolul ține de o lucrare din grafic, de la care își ia termenul, iar procentul lucrării iese din articolele ei. Legătura se face automat doar unde e sigură și se poate schimba din articol. Un articol nelegat intră doar la bani. O lucrare fără articole se notează cu niveluri de la 1 la 10.
 
 ## Ecranele
 
-- **Începutul**: „Alege graficul” sau „Încearcă un exemplu”.
-- **Ce e gata acum?**: lucrările care trebuiau terminate și cele în lucru. Bifă sau „Cât?”.
-- **Azi**: zilele de întârziere, două bare (graficul cere, ai făcut), „Notează ce ai făcut”, lucrările în lucru cu ținta pe zi. Apăsare pe o lucrare: direct la „cât”.
-- **Notarea**: unde, ce, cât. Se poate alege o zi trecută.
+- **Începutul**: „Adaugă șantierul” sau „Încearcă un exemplu”.
+- **Șantier nou**: cele două documente și numele. Lista cu banii se poate pune și mai târziu.
+- **Șantiere**: lista lor, trecerea de la unul la altul, documente mai noi, ștergere.
+- **Ce e gata acum?**: lucrările care trebuiau terminate și cele în lucru. Bifă sau „Cât?”. Ce scrie executat în lista cu banii e deja pus.
+- **Azi**: zilele de întârziere, două bare (graficul cere, ai făcut), „Notează ce ai făcut”, lucrările în lucru. Apăsare pe o lucrare: direct la „cât” sau la articolele ei.
+- **Notarea**: unde, ce, cât. Sus apare ce s-a notat ultima dată. Se poate alege o zi trecută.
+- **Bani**: leii făcuți pe lună, până azi, cât mai e de făcut și pe fiecare listă, până la articol.
 - **Lucrări**: toate lucrările pe locuri, cu dunga lor de timp și starea în cuvinte. Apăsare: detaliul și notările ei.
 - **Grafic**: linia graficului și linia reală, pe săptămână, lună sau tot.
 - **Jurnal**: notările pe zile, modificare, ștergere prin glisare, raportul zilei de trimis.
@@ -24,14 +31,15 @@ Aplicația le compară. Nu ia nimic de pe internet.
 
 - Greutatea unei lucrări = zilele ei lucrătoare (luni-vineri, fără sărbători legale).
 - Graficul cere = zile lucrătoare trecute / zile lucrătoare ale lucrării, de la 0 la 100%.
-- Făcut = (gata la început + notări) / cantitate, cel mult 100%. Fără cantitate: nivel de la 0 la 10, contează ultima notare.
+- Făcut = (gata la început + notări) / cantitate, cel mult 100%. Fără cantitate: nivel de la 0 la 10, contează ultima notare. Lucrarea cu articole: media articolelor, după valoare.
+- Lei făcuți = valoarea articolului × cantitatea făcută / cantitatea din listă. Pot trece peste contract, ca în documentul lui. Luna = diferența dintre sfârșitul și începutul ei.
 - Total = media lucrărilor, după greutate.
 - Întârziere = zilele lucrătoare dintre ziua în care graficul cerea procentul de acum și azi. Sub două zile e „La timp”.
 - Ținta pe zi = ce a rămas dimineața / zilele lucrătoare până la termen. Sub cinci zile rămase se arată doar ce a rămas.
 
 ## Nu intră în versiunea 1
 
-Bani, poze, raport PDF, vreme, oameni, conturi, mai multe lucrări, schimbarea termenelor din telefon, citirea directă a fișierelor .mpp.
+Poze, raport PDF, vreme, oameni, conturi, schimbarea termenelor din telefon, scrierea înapoi în cele două documente.
 
 ---
 

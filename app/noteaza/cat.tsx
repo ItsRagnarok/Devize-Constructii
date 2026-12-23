@@ -6,8 +6,8 @@ import { Bara, Buton, T } from '@/componente/baza';
 import { useCulori } from '@/componente/culori';
 import { useInchide } from '@/componente/Inchide';
 import { Pagina } from '@/componente/Pagina';
-import { citesteNumar, cuCantitate, facut, numar, nrZi, peZi, total } from '@/lib/calcule';
-import { adauga, modifica, puneStare, sterge, useAzi, useDate } from '@/lib/date';
+import { citesteNumar, cuCantitate, facut, gaseste, inLei, numar, nrZi, peZi, total } from '@/lib/calcule';
+import { adauga, modifica, puneStari, sterge, useAzi, useDate } from '@/lib/date';
 import { vibreaza } from '@/lib/sistem';
 
 /**
@@ -16,7 +16,7 @@ import { vibreaza } from '@/lib/sistem';
 export default function Cat() {
   const d = useDate(), azi = useAzi(), c = useCulori(), inchide = useInchide();
   const p = useLocalSearchParams<{ id: string; notare?: string; pornire?: string }>();
-  const l = d.lucrari.find((x) => x.id === p.id), veche = d.notari.find((x) => String(x.id) === p.notare), pornire = p.pornire === '1';
+  const l = gaseste(d, p.id), articol = d.articole.find((x) => x.id === p.id), veche = d.notari.find((x) => String(x.id) === p.notare), pornire = p.pornire === '1';
   const initial = pornire ? (l ? d.pornire.stari[l.id] : undefined) : veche?.valoare;
   const [text, setText] = useState(initial === undefined ? '' : numar(initial).replace(/\./g, ''));
   const [zi, setZi] = useState(veche?.zi ?? azi.zi);
@@ -31,7 +31,7 @@ export default function Cat() {
 
   const salveaza = () => {
     if (v === null) return;
-    if (pornire) puneStare(l.id, v || null);
+    if (pornire) puneStari({ [l.id]: v || null });
     else if (veche && cantitate) modifica({ ...veche, zi, valoare: v });
     else {
       // La niveluri rămâne o singură notare pe zi, ca în Jurnal să nu fie una care nu mai contează.
@@ -84,9 +84,10 @@ export default function Cat() {
         <View style={{ gap: 6 }}>
           <Bara parte={dupa / tot} culoare={dupa >= tot ? 'bine' : 'plan'} />
           <T culoare={peste > 0 ? 'tarziu' : 'slab'}>
-            {peste > 0 && cantitate ? `${numar(peste)} ${l.um} peste cantitatea din grafic`
+            {peste > 0 && cantitate ? `${numar(peste)} ${l.um} peste cantitatea din ${articol ? 'lista cu banii' : 'grafic'}`
               : cantitate ? `${numar(dupa)} din ${numar(tot)} ${l.um}` : `${numar(dupa)} din 10 gata`}
           </T>
+          {articol?.valoare && v && !pornire ? <T culoare="slab">{cantitate ? inLei((articol.valoare / tot) * v) : inLei((articol.valoare / tot) * (v - altele))}</T> : null}
           {cantitate && ramas > 0 && v !== ramas ? (
             <Pressable accessibilityRole="button" hitSlop={8} onPress={() => setText(numar(ramas).replace(/\./g, ''))} style={{ paddingVertical: 4 }}>
               <T culoare="plan">{pornire ? 'E gata toată' : `Am terminat tot: ${numar(ramas)} ${l.um}`}</T>

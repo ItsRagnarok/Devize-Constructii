@@ -17,6 +17,10 @@ export default function File() {
         <NativeTabs.Trigger.Label>Grafic</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="chart.xyaxis.line" md="show_chart" />
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="bani">
+        <NativeTabs.Trigger.Label>Bani</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf={{ default: 'banknote', selected: 'banknote.fill' }} md="payments" />
+      </NativeTabs.Trigger>
       <NativeTabs.Trigger name="jurnal">
         <NativeTabs.Trigger.Label>Jurnal</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: 'book', selected: 'book.fill' }} md="menu_book" />

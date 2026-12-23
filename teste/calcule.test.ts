@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as c from '../lib/calcule.ts';
-import { ceFacem, citesteGrafic, graficExemplu } from '../lib/grafic.ts';
+import { citesteSantier, graficExemplu } from '../lib/grafic.ts';
 
 const ap = (a: number, b: number, e = 1e-6) => assert.ok(Math.abs(a - b) <= e, `${a} nu e ${b}`);
 const z = c.nrZi;
@@ -106,17 +106,15 @@ test('raportul', () => {
   assert.match(c.raport('Hala', S(), '2027-02-02'), /Nimic notat/);
 });
 
-test('fișierul cu graficul', () => {
-  const bun = { format: 'polyx', nume: 'Hala', lucrari: [{ id: 5, loc: 'Corp 1', nume: 'A', inceput: '2027-02-01', sfarsit: '2027-02-12', um: 'm²', cantitate: 10 }, { id: 6, nume: 'B', inceput: '2027-02-01', sfarsit: '2027-02-12' }] };
-  const g = citesteGrafic(JSON.stringify(bun));
-  assert.equal(g.lucrari[0].id, '5'); assert.equal(g.lucrari[1].um, null);
-  for (const rau of ['x', '{}', JSON.stringify({ ...bun, lucrari: [] }), JSON.stringify({ ...bun, lucrari: [bun.lucrari[0], bun.lucrari[0]] }), JSON.stringify({ ...bun, lucrari: [{ ...bun.lucrari[0], sfarsit: '2027-02-31' }] })])
-    assert.throws(() => citesteGrafic(rau));
+test('șantierul pus în aplicație', () => {
+  const e = graficExemplu('2026-12-23');
+  assert.deepEqual(citesteSantier(JSON.stringify({ format: 'polyx-santier', ...e })), e);
+  for (const rau of ['x', '{}', JSON.stringify({ format: 'polyx-santier', nume: 'A', lucrari: [] })]) assert.throws(() => citesteSantier(rau));
 });
 
 test('exemplul arată la fel oricând', () => {
   for (const azi of ['2026-12-23', '2027-01-04', '2027-03-15', '2027-07-04']) {
-    const e = graficExemplu(azi), s: c.Santier = { lucrari: e.lucrari, pornire: { zi: azi, stari: e.stari }, notari: [] }, t = c.stareTotala(s, z(azi));
+    const e = graficExemplu(azi), s: c.Santier = { ...e, pornire: { zi: azi, stari: e.stari }, notari: [] }, t = c.stareTotala(s, z(azi));
     assert.ok(t.zile >= 2 && t.zile <= 9, `${azi}: ${t.zile} zile, ${t.real} ${t.plan}`);
     assert.equal(c.inLucru(s, z(azi)).length, 5);
   }
@@ -125,17 +123,42 @@ test('exemplul arată la fel oricând', () => {
 test('găsite la verificare: punct zecimal, zecimale în fișier, ținte mici, avans de o zi și jumătate', () => {
   assert.equal(c.citesteNumar('0.125'), 0.13);
   assert.equal(c.citesteNumar('1.200'), 1200);
-  const g = citesteGrafic(JSON.stringify({ format: 'polyx', nume: 'X', lucrari: [{ id: 't', loc: 'A', nume: 'Armătură', inceput: '2027-02-01', sfarsit: '2027-04-30', um: 't', cantitate: 12.344 }] }));
-  assert.equal(g.lucrari[0].cantitate, 12.34);
+  const t: c.Lucrare = { id: 't', loc: 'A', nume: 'Armătură', inceput: '2027-02-01', sfarsit: '2027-04-30', um: 't', cantitate: 12.34 };
   const s = { pornire: { zi: '2027-02-01', stari: {} }, notari: [] };
-  assert.equal(c.tinta(g.lucrari[0], z('2027-02-01'), s).peZi, 0.2);
+  assert.equal(c.tinta(t, z('2027-02-01'), s).peZi, 0.2);
   assert.equal(c.stare(L[0], z('2027-02-01'), { ...s, pornire: { ...s.pornire, stari: { a: 105 } } }).zile, -2); // 25% la 10%: 1,5 zile
   assert.ok(c.greutate({ ...L[0], inceput: '2023-03-01', sfarsit: '2023-12-15' }) > 150);
 });
 
-test('graficul din aplicație: pus prima dată, lăsat dacă e același, schimbat fără să piardă notările', () => {
-  assert.equal(ceFacem([], L), 'pune');
-  assert.equal(ceFacem(L, L.map((l) => ({ ...l }))), null);
-  assert.equal(ceFacem(L, [{ ...L[0], sfarsit: '2027-02-26' }, L[1]]), 'schimba');
-  assert.equal(ceFacem(graficExemplu('2026-12-23').lucrari, L), 'pune'); // exemplul inventat se înlocuiește
+// C are două articole cu preț și unul fără, D e un articol fără termen.
+const A: c.Articol[] = [
+  { id: 'b:1', lucrare: 'c', lista: 'L1', nume: 'Gresie', um: 'm²', cantitate: 100, valoare: 3000, executat: 300 },
+  { id: 'b:2', lucrare: 'c', lista: 'L1', nume: 'Faianță', um: 'm²', cantitate: 50, valoare: 1000, executat: 0 },
+  { id: 'b:3', lucrare: 'c', lista: 'L1', nume: 'Prag', um: 'buc', cantitate: 4, valoare: 0, executat: 0 },
+  { id: 'b:4', lucrare: null, lista: 'L2', nume: 'Gard', um: 'm', cantitate: 20, valoare: 800, executat: 0 },
+];
+const SA = (notari: c.Notare[] = []): c.Santier => ({ ...S(notari, { 'b:1': 10 }), articole: A });
+
+test('articolele dau procentul lucrării, după valoare', () => {
+  const zi = z('2027-02-10');
+  ap(c.parte(L[2], zi, SA()), (3000 * 0.1) / 6000); // fără preț cântărește cât media, 2000
+  const s = SA([n(1, 'b:1', '2027-02-10', 40), n(2, 'b:3', '2027-02-09', 4), n(3, 'c', '2027-02-10', 9)]);
+  ap(c.parte(L[2], zi, s), (3000 * 0.5 + 2000) / 6000); // nivelul pus direct pe lucrare nu mai contează
+  ap(c.parte(L[2], z('2027-02-09'), s), (3000 * 0.1 + 2000) / 6000);
+  assert.equal(c.gaseste(s, 'b:1')?.sfarsit, '2027-02-19');
+  assert.equal(c.gaseste(s, 'b:4')?.loc, 'L2');
+  assert.equal(c.deNotat(s, L[2]), L[2]);
+  assert.equal(c.deNotat({ ...s, articole: [A[0]] }, L[2]).id, 'b:1');
+  assert.match(c.raport('Hala', s, '2027-02-10'), /• Gresie, Corp 2: 40 m²/);
+});
+
+test('banii: pornesc de la ce scrie în document, cresc cu notările, pot trece peste', () => {
+  const s = SA([n(1, 'b:1', '2027-02-10', 40), n(2, 'b:4', '2027-03-02', 25)]);
+  assert.deepEqual(c.bani(A, z('2027-02-01'), s), { total: 4800, facut: 300, ramas: 4500 });
+  const m = c.bani(A, z('2027-03-31'), s);
+  ap(m.facut, 1500 + 1000); ap(m.ramas, 1500 + 1000);
+  ap(c.leiPerioada(s, z('2027-02-01'), z('2027-02-28')), 1200);
+  ap(c.leiPerioada(s, z('2027-03-01'), z('2027-03-31')), 1000);
+  assert.equal(c.inLei(1234567.4), '1.234.567 lei');
+  assert.equal(c.lei({ ...A[2], executat: 70 }, 0, s), 70); // executat fără preț: rămâne cât scrie în document
 });

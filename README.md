@@ -1,6 +1,6 @@
 # PolyX
 
-Aplicație iPhone pentru inginerul de șantier. Compară ce cere graficul de execuție cu ce s-a făcut și spune câte zile sunt de întârziere.
+Aplicație iPhone pentru inginerul de șantier. Citește graficul de execuție (Microsoft Project) și lista cu banii (Numbers sau Excel), iar el notează o dată pe zi ce s-a făcut. Arată zilele de întârziere și leii făcuți, la fiecare șantier.
 
 - `docs/SPECIFICATIE.md`: ce face versiunea 1.
 - `lib/calcule.ts`: toate formulele, cu teste în `teste/`.

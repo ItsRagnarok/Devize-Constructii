@@ -12,6 +12,9 @@ export function anunta(titlu: string, mesaj: string) {
   else Alert.alert(titlu, mesaj);
 }
 
+/** Schimbă datele abia după ce s-a închis fereastra de deasupra, ca iPhone-ul să nu piardă ecranul de sub ea. */
+export const dupaInchidere = (f: () => void) => { setTimeout(f, Platform.OS === 'web' ? 50 : 450); };
+
 export const vibreaza = () => { if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {}); };
 
 export async function trimite(text: string) {

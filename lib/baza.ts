@@ -1,47 +1,84 @@
 // Datele stau în telefon, în SQLite. Pe web, același contract e în baza.web.ts.
 import { openDatabaseSync } from 'expo-sqlite';
-import type { Lucrare, Notare } from './calcule';
-import type { Date_ } from './tipuri';
+import type { Articol, Lucrare, Notare } from './calcule';
+import type { Date_, SantierNou } from './tipuri';
 
-const db = openDatabaseSync('polyx.db');
+const db = openDatabaseSync('santiere.db');
 db.execSync(`
   PRAGMA journal_mode = WAL;
-  CREATE TABLE IF NOT EXISTS lucrare (id TEXT PRIMARY KEY NOT NULL, ordine INTEGER NOT NULL, loc TEXT NOT NULL, nume TEXT NOT NULL,
-    inceput TEXT NOT NULL, sfarsit TEXT NOT NULL, um TEXT, cantitate REAL, pornire REAL);
-  CREATE TABLE IF NOT EXISTS notare (id INTEGER PRIMARY KEY AUTOINCREMENT, lucrare TEXT NOT NULL, zi TEXT NOT NULL, valoare REAL NOT NULL, creat TEXT NOT NULL);
+  CREATE TABLE IF NOT EXISTS santier (id INTEGER PRIMARY KEY AUTOINCREMENT, nume TEXT NOT NULL, pornire TEXT NOT NULL DEFAULT '');
+  CREATE TABLE IF NOT EXISTS lucrare (santier INTEGER NOT NULL, id TEXT NOT NULL, ordine INTEGER NOT NULL, loc TEXT NOT NULL, nume TEXT NOT NULL,
+    inceput TEXT NOT NULL, sfarsit TEXT NOT NULL, um TEXT, cantitate REAL, PRIMARY KEY (santier, id));
+  CREATE TABLE IF NOT EXISTS articol (santier INTEGER NOT NULL, id TEXT NOT NULL, ordine INTEGER NOT NULL, lucrare TEXT, lista TEXT NOT NULL, nume TEXT NOT NULL,
+    um TEXT, cantitate REAL, valoare REAL NOT NULL, executat REAL NOT NULL, PRIMARY KEY (santier, id));
+  CREATE TABLE IF NOT EXISTS pornire (santier INTEGER NOT NULL, id TEXT NOT NULL, valoare REAL NOT NULL, PRIMARY KEY (santier, id));
+  CREATE TABLE IF NOT EXISTS notare (id INTEGER PRIMARY KEY AUTOINCREMENT, santier INTEGER NOT NULL, lucrare TEXT NOT NULL, zi TEXT NOT NULL, valoare REAL NOT NULL, creat TEXT NOT NULL);
+  CREATE INDEX IF NOT EXISTS notare_santier ON notare (santier);
   CREATE TABLE IF NOT EXISTS stare (cheie TEXT PRIMARY KEY NOT NULL, valoare TEXT NOT NULL);
 `);
 
-const cheie = (k: string) => db.getFirstSync<{ valoare: string }>('SELECT valoare FROM stare WHERE cheie = ?', k)?.valoare ?? '';
-const pune = (k: string, v: string) => db.runSync('INSERT OR REPLACE INTO stare (cheie, valoare) VALUES (?, ?)', k, v);
+export const cheie = (k: string) => db.getFirstSync<{ valoare: string }>('SELECT valoare FROM stare WHERE cheie = ?', k)?.valoare ?? '';
+export const puneCheie = (k: string, v: string) => { db.runSync('INSERT OR REPLACE INTO stare (cheie, valoare) VALUES (?, ?)', k, v); };
+
+type RandSantier = { id: number; nume: string; pornire: string };
+const alesul = () => db.getFirstSync<RandSantier>('SELECT id, nume, pornire FROM santier ORDER BY id = ? DESC, id DESC', Number(cheie('ales')) || 0);
+const ales = () => alesul()?.id ?? 0;
 
 export function citeste(): Date_ {
-  const randuri = db.getAllSync<Lucrare & { pornire: number | null }>('SELECT id, loc, nume, inceput, sfarsit, um, cantitate, pornire FROM lucrare ORDER BY ordine');
-  const stari: Record<string, number> = {};
-  const lucrari = randuri.map(({ pornire, ...l }) => { if (pornire !== null) stari[l.id] = pornire; return l; });
+  const s = alesul(), id = s?.id ?? 0, stari: Record<string, number> = {};
+  for (const x of db.getAllSync<{ id: string; valoare: number }>('SELECT id, valoare FROM pornire WHERE santier = ?', id)) stari[x.id] = x.valoare;
   return {
-    nume: cheie('nume'), lucrari, pornire: { zi: cheie('pornire'), stari },
-    notari: db.getAllSync<Notare>('SELECT id, lucrare, zi, valoare FROM notare WHERE lucrare IN (SELECT id FROM lucrare) ORDER BY id'),
+    id, nume: s?.nume ?? '', santiere: db.getAllSync('SELECT id, nume FROM santier ORDER BY id DESC'), pornire: { zi: s?.pornire ?? '', stari },
+    lucrari: db.getAllSync<Lucrare>('SELECT id, loc, nume, inceput, sfarsit, um, cantitate FROM lucrare WHERE santier = ? ORDER BY ordine', id),
+    articole: db.getAllSync<Articol>('SELECT id, lucrare, lista, nume, um, cantitate, valoare, executat FROM articol WHERE santier = ? ORDER BY ordine', id),
+    notari: db.getAllSync<Notare>('SELECT id, lucrare, zi, valoare FROM notare WHERE santier = ? ORDER BY id', id),
   };
 }
 
-const scrieLucrari = (nume: string, lucrari: Lucrare[], stari: Record<string, number>) => {
-  pune('nume', nume);
-  lucrari.forEach((l, i) =>
-    db.runSync('INSERT INTO lucrare (id, ordine, loc, nume, inceput, sfarsit, um, cantitate, pornire) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-      l.id, i, l.loc, l.nume, l.inceput, l.sfarsit, l.um, l.cantitate, stari[l.id] ?? null));
+/** Aceeași comandă pentru multe rânduri. */
+const multe = (sql: string, randuri: (string | number | null)[][]) => {
+  const c = db.prepareSync(sql);
+  try { randuri.forEach((r) => c.executeSync(r)); } finally { c.finalizeSync(); }
 };
-export const puneGrafic = (nume: string, lucrari: Lucrare[], stari: Record<string, number>) =>
-  db.withTransactionSync(() => { golesteTot(); scrieLucrari(nume, lucrari, stari); });
-/** Grafic nou pentru aceeași lucrare: termenele se schimbă, notările și ce era gata rămân. */
-export const schimbaGrafic = (nume: string, lucrari: Lucrare[]) => {
-  const { stari } = citeste().pornire;
-  db.withTransactionSync(() => { db.execSync('DELETE FROM lucrare;'); scrieLucrari(nume, lucrari, stari); });
+const scrieLucrari = (id: number, L: Lucrare[]) => {
+  db.runSync('DELETE FROM lucrare WHERE santier = ?', id);
+  multe('INSERT INTO lucrare (santier, id, ordine, loc, nume, inceput, sfarsit, um, cantitate) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', L.map((l, i) => [id, l.id, i, l.loc, l.nume, l.inceput, l.sfarsit, l.um, l.cantitate]));
 };
-const golesteTot = () => db.execSync('DELETE FROM lucrare; DELETE FROM notare; DELETE FROM stare;');
-export const goleste = () => db.withTransactionSync(golesteTot);
-export const puneZiPornire = (zi: string) => { pune('pornire', zi); };
-export const puneStare = (id: string, v: number | null) => { db.runSync('UPDATE lucrare SET pornire = ? WHERE id = ?', v, id); };
-export const adauga = (n: Omit<Notare, 'id'>) => { db.runSync('INSERT INTO notare (lucrare, zi, valoare, creat) VALUES (?, ?, ?, ?)', n.lucrare, n.zi, n.valoare, new Date().toISOString()); };
+const scrieArticole = (id: number, A: Articol[]) => {
+  db.runSync('DELETE FROM articol WHERE santier = ?', id);
+  multe('INSERT INTO articol (santier, id, ordine, lucrare, lista, nume, um, cantitate, valoare, executat) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', A.map((a, i) => [id, a.id, i, a.lucrare, a.lista, a.nume, a.um, a.cantitate, a.valoare, a.executat]));
+};
+const scrieStari = (id: number, stari: Record<string, number>) => multe('INSERT OR REPLACE INTO pornire (santier, id, valoare) VALUES (?, ?, ?)', Object.entries(stari).map(([k, v]) => [id, k, v]));
+
+export const alege = (id: number) => puneCheie('ales', String(id));
+export function puneSantier(s: SantierNou): number {
+  let id = 0;
+  db.withTransactionSync(() => {
+    id = db.runSync('INSERT INTO santier (nume) VALUES (?)', s.nume).lastInsertRowId;
+    scrieLucrari(id, s.lucrari); scrieArticole(id, s.articole); scrieStari(id, s.stari);
+    alege(id);
+  });
+  return id;
+}
+/** Documente noi pentru același șantier: notările și ce era gata rămân. `stari` se scrie doar pentru ce apare acum prima dată. */
+export const schimbaSantier = (id: number, s: Omit<SantierNou, 'nume'>) => db.withTransactionSync(() => {
+  const vechi = new Set(db.getAllSync<{ id: string }>('SELECT id FROM lucrare WHERE santier = ? UNION SELECT id FROM articol WHERE santier = ?', id, id).map((x) => x.id));
+  scrieLucrari(id, s.lucrari); scrieArticole(id, s.articole);
+  scrieStari(id, Object.fromEntries(Object.entries(s.stari).filter(([k]) => !vechi.has(k))));
+});
+export const stergeSantier = (id: number) => db.withTransactionSync(() => {
+  for (const t of ['lucrare', 'articol', 'pornire', 'notare']) db.runSync(`DELETE FROM ${t} WHERE santier = ?`, id);
+  db.runSync('DELETE FROM santier WHERE id = ?', id);
+});
+export const puneZiPornire = (zi: string) => { db.runSync('UPDATE santier SET pornire = ? WHERE id = ?', zi, ales()); };
+/** Ce era gata la început, pentru mai multe deodată. Fără valoare: neînceput. */
+export const puneStari = (x: Record<string, number | null>) => db.withTransactionSync(() => {
+  const id = ales(), E = Object.entries(x);
+  multe('DELETE FROM pornire WHERE santier = ? AND id = ?', E.map(([k]) => [id, k]));
+  scrieStari(id, Object.fromEntries(E.filter((e): e is [string, number] => !!e[1])));
+});
+/** Leagă un articol de altă lucrare din grafic. */
+export const leaga = (articol: string, lucrare: string | null) => { db.runSync('UPDATE articol SET lucrare = ? WHERE santier = ? AND id = ?', lucrare, ales(), articol); };
+export const adauga = (n: Omit<Notare, 'id'>) => { db.runSync('INSERT INTO notare (santier, lucrare, zi, valoare, creat) VALUES (?, ?, ?, ?, ?)', ales(), n.lucrare, n.zi, n.valoare, new Date().toISOString()); };
 export const modifica = (n: Notare) => { db.runSync('UPDATE notare SET zi = ?, valoare = ? WHERE id = ?', n.zi, n.valoare, n.id); };
 export const sterge = (id: number) => { db.runSync('DELETE FROM notare WHERE id = ?', id); };

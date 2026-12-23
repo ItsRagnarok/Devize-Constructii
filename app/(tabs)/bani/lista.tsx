@@ -1,0 +1,29 @@
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { Icoana, Rand, T } from '@/componente/baza';
+import { Cauta, seamana } from '@/componente/Cauta';
+import { Pagina } from '@/componente/Pagina';
+import { facut, inLei, lei, numar, total } from '@/lib/calcule';
+import { useAzi, useDate } from '@/lib/date';
+
+const MULTE = 80;
+
+/** Articolele unei liste, cu cât e făcut și câți lei. */
+export default function Lista() {
+  const d = useDate(), { n } = useAzi(), { lista } = useLocalSearchParams<{ lista: string }>(), [caut, setCaut] = useState('');
+  const toate = d.articole.filter((a) => a.lista === lista), L = caut ? toate.filter((a) => seamana(a.nume, caut)) : toate;
+  return (
+    <Pagina>
+      <Stack.Screen options={{ title: lista }} />
+      <T fel="titlu" accessibilityRole="header" style={{ paddingHorizontal: 20, paddingVertical: 12 }}>{lista}</T>
+      {toate.length > 12 ? <Cauta text={caut} onText={setCaut} /> : null}
+      {L.slice(0, MULTE).map((a, i) => (
+        <Rand key={a.id} titlu={a.nume} ultim={i === Math.min(L.length, MULTE) - 1} onPress={() => router.push({ pathname: '/bani/[id]', params: { id: a.id } })}
+          sub={`${numar(facut(a, n, d))} din ${numar(total(a))} ${a.um ?? ''} · ${inLei(lei(a, n, d))} din ${numar(a.valoare, 0)}`}
+          dreapta={<Icoana nume="chevron.right" web="chevron_right" marime={16} />} />
+      ))}
+      {L.length > MULTE ? <T culoare="slab" style={{ padding: 20 }}>{`Mai sunt ${L.length - MULTE}. Caută ca să le găsești.`}</T> : null}
+      {caut && !L.length ? <T culoare="slab" style={{ padding: 20 }}>Nu am găsit.</T> : null}
+    </Pagina>
+  );
+}

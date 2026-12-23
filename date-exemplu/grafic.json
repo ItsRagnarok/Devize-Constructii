@@ -1,9 +1,0 @@
-{
-  "format": "polyx",
-  "nume": "Șantierul meu",
-  "lucrari": [
-    { "id": "1", "loc": "Corp 1", "nume": "Fundații", "inceput": "2026-09-07", "sfarsit": "2026-10-16" },
-    { "id": "2", "loc": "Corp 1", "nume": "Învelitoare", "inceput": "2026-11-02", "sfarsit": "2027-03-26", "um": "m²", "cantitate": 1240.5 },
-    { "id": "3", "loc": "Exterior", "nume": "Drumuri", "inceput": "2026-10-05", "sfarsit": "2027-04-30" }
-  ]
-}

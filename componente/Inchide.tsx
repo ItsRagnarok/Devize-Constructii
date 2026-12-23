@@ -8,7 +8,7 @@ export function useInchide() {
   const nav = useNavigation(), d = useDate();
   return () => {
     const parinte = nav.getParent();
-    if (parinte?.canGoBack()) parinte.goBack(); else router.replace(d.pornire.zi ? '/' : '/gata');
+    if (parinte?.canGoBack()) parinte.goBack(); else router.replace(d.pornire.zi ? '/' : d.id ? '/gata' : '/inceput');
   };
 }
 

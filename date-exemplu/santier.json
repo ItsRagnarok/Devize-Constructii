@@ -1,0 +1,46 @@
+{
+  "format": "polyx-santier",
+  "nume": "Șantierul meu",
+  "lucrari": [
+    {
+      "id": "1",
+      "loc": "Corp 1",
+      "nume": "Fundații",
+      "inceput": "2026-09-07",
+      "sfarsit": "2026-10-16",
+      "um": null,
+      "cantitate": null
+    },
+    {
+      "id": "2",
+      "loc": "Corp 1",
+      "nume": "Învelitoare",
+      "inceput": "2026-11-02",
+      "sfarsit": "2027-03-26",
+      "um": null,
+      "cantitate": null
+    },
+    {
+      "id": "3",
+      "loc": "Exterior",
+      "nume": "Drumuri",
+      "inceput": "2026-10-05",
+      "sfarsit": "2027-04-30",
+      "um": null,
+      "cantitate": null
+    }
+  ],
+  "articole": [
+    {
+      "id": "b:1",
+      "lucrare": "2",
+      "lista": "Corp 1, arhitectură",
+      "nume": "Membrană",
+      "um": "m²",
+      "cantitate": 1240.5,
+      "valoare": 124050,
+      "executat": 0
+    }
+  ],
+  "stari": {}
+}

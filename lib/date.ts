@@ -2,33 +2,36 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 import * as baza from './baza';
 import { nrZi, ziLocala } from './calcule';
-import { ceFacem } from './grafic';
 import { incorporat } from './incorporat';
 
-let acum = baza.citeste();
+// Aplicația poate veni cu primul șantier al inginerului deja înăuntru. Se pune o singură dată;
+// dacă o versiune nouă aduce documente mai noi, notările rămân.
 if (incorporat) {
-  const ce = ceFacem(acum.lucrari, incorporat.lucrari);
-  if (ce === 'pune') baza.puneGrafic(incorporat.nume, incorporat.lucrari, {});
-  if (ce === 'schimba') baza.schimbaGrafic(incorporat.nume, incorporat.lucrari);
-  if (ce) acum = baza.citeste();
+  const semn = JSON.stringify(incorporat), id = Number(baza.cheie('incorporat'));
+  if (!id) baza.puneCheie('incorporat', String(baza.puneSantier(incorporat)));
+  else if (baza.cheie('incorporat-semn') !== semn && baza.citeste().santiere.some((x) => x.id === id)) baza.schimbaSantier(id, incorporat);
+  baza.puneCheie('incorporat-semn', semn);
 }
-/** Graficul e deja în aplicație, deci nu se alege și nu se schimbă din telefon. */
-export const areGraficInauntru = !!incorporat;
+
+let acum = baza.citeste();
 const ascultatori = new Set<() => void>();
 const abonare = (f: () => void) => { ascultatori.add(f); return () => { ascultatori.delete(f); }; };
 
 /** Scrie în telefon, recitește și anunță ecranele. */
-const apoi = <A extends unknown[]>(f: (...a: A) => void) => (...a: A) => {
+const apoi = <A extends unknown[]>(f: (...a: A) => unknown) => (...a: A) => {
   f(...a);
   acum = baza.citeste();
   ascultatori.forEach((g) => g());
 };
 
 export const useDate = () => useSyncExternalStore(abonare, () => acum, () => acum);
-export const puneGrafic = apoi(baza.puneGrafic);
-export const goleste = apoi(baza.goleste);
+export const puneSantier = apoi(baza.puneSantier);
+export const schimbaSantier = apoi(baza.schimbaSantier);
+export const stergeSantier = apoi(baza.stergeSantier);
+export const alegeSantier = apoi(baza.alege);
 export const puneZiPornire = apoi(baza.puneZiPornire);
-export const puneStare = apoi(baza.puneStare);
+export const puneStari = apoi(baza.puneStari);
+export const leaga = apoi(baza.leaga);
 export const adauga = apoi(baza.adauga);
 export const modifica = apoi(baza.modifica);
 export const sterge = apoi(baza.sterge);

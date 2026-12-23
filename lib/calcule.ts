@@ -18,7 +18,25 @@ export type Notare = { id: number; lucrare: string; zi: string; valoare: number 
 /** Ce era deja făcut înainte de prima zi notată. */
 export type Pornire = { zi: string; stari: Record<string, number> };
 
-export type Santier = { lucrari: Lucrare[]; pornire: Pornire; notari: Notare[] };
+/** Un articol din documentul cu banii. Se notează ca o lucrare, iar banii și procentul lucrării din grafic ies din el. */
+export type Articol = {
+  id: string;
+  /** Lucrarea din grafic după care își ia termenul. Fără ea, articolul intră doar la bani. */
+  lucrare: string | null;
+  lista: string;
+  nume: string;
+  um: string | null;
+  cantitate: number | null;
+  /** Lei fără TVA pentru toată cantitatea. */
+  valoare: number;
+  /** Lei trecuți ca executați în document, în ziua în care a fost adus. */
+  executat: number;
+};
+
+export type Santier = { lucrari: Lucrare[]; articole?: Articol[]; pornire: Pornire; notari: Notare[] };
+/** Ce trebuie ca să afli cât e făcut. */
+type Stadiu = Pick<Santier, 'pornire' | 'notari' | 'articole'>;
+type Masurat = Pick<Lucrare, 'id' | 'um' | 'cantitate'>;
 
 const EPS = 1e-9;
 const rotund = (x: number) => Math.round(x * 100) / 100;
@@ -59,27 +77,60 @@ export const zileLucratoare = (a: number, b: number) => (b < a ? 0 : index(b) - 
 
 // ---------- o lucrare
 
-export const total = (l: Lucrare) => (l.um && l.cantitate ? l.cantitate : 10);
-export const cuCantitate = (l: Lucrare) => !!(l.um && l.cantitate);
+export const total = (l: Masurat) => (l.um && l.cantitate ? l.cantitate : 10);
+export const cuCantitate = (l: Masurat) => !!(l.um && l.cantitate);
 
-/** Cât e făcut la sfârșitul zilei n: în unitatea lucrării sau ca nivel din 10. */
-export function facut(l: Lucrare, n: number, s: Pick<Santier, 'pornire' | 'notari'>, fara?: number): number {
-  let q = s.pornire.stari[l.id] ?? 0;
-  if (cuCantitate(l)) {
-    for (const x of s.notari) if (x.lucrare === l.id && x.id !== fara && nrZi(x.zi) <= n) q += x.valoare;
-    return rotund(q);
+// Notările și articolele se caută de mii de ori la o desenare, deci se așază o singură dată pe lucrări.
+function grupate<X extends object>(memo: WeakMap<X[], Map<string, X[]>>, L: X[], cheie: (x: X) => string | null) {
+  let m = memo.get(L);
+  if (!m) {
+    m = new Map();
+    for (const x of L) { const k = cheie(x); if (k !== null) { const v = m.get(k); if (v) v.push(x); else m.set(k, [x]); } }
+    memo.set(L, m);
   }
+  return m;
+}
+const memoNotari = new WeakMap<Notare[], Map<string, Notare[]>>(), memoArticole = new WeakMap<Articol[], Map<string, Articol[]>>();
+const NIMIC: never[] = [];
+const notariPe = (s: Stadiu, id: string) => grupate(memoNotari, s.notari, (x) => x.lucrare).get(id) ?? NIMIC;
+/** Articolele care își iau termenul de la o lucrare din grafic. */
+export const articolePe = (s: Pick<Santier, 'articole'>, id: string): Articol[] => (s.articole?.length ? grupate(memoArticole, s.articole, (x) => x.lucrare).get(id) ?? NIMIC : NIMIC);
+
+function brut(l: Masurat, n: number, s: Stadiu, fara?: number): number {
+  const q = s.pornire.stari[l.id] ?? 0, N = notariPe(s, l.id);
+  if (cuCantitate(l)) return N.reduce((t, x) => (x.id !== fara && nrZi(x.zi) <= n ? t + x.valoare : t), q);
   let ultima: Notare | null = null;
-  for (const x of s.notari) {
-    if (x.lucrare !== l.id || x.id === fara || nrZi(x.zi) > n) continue;
+  for (const x of N) {
+    if (x.id === fara || nrZi(x.zi) > n) continue;
     if (!ultima || x.zi > ultima.zi || (x.zi === ultima.zi && x.id > ultima.id)) ultima = x;
   }
   return ultima ? ultima.valoare : q;
 }
+/** Cât e făcut la sfârșitul zilei n: în unitatea lucrării sau ca nivel din 10. */
+export const facut = (l: Masurat, n: number, s: Stadiu, fara?: number) => rotund(brut(l, n, s, fara));
 
-/** Partea făcută, între 0 și 1. Ce trece peste cantitate nu ridică procentul. */
-export const parte = (l: Lucrare, n: number, s: Pick<Santier, 'pornire' | 'notari'>) =>
-  Math.min(1, Math.max(0, facut(l, n, s) / total(l)));
+/**
+ * Partea făcută, între 0 și 1. Ce trece peste cantitate nu ridică procentul.
+ * O lucrare cu articole le adună după valoare; un articol fără preț cântărește cât media celorlalte.
+ */
+export function parte(l: Masurat, n: number, s: Stadiu): number {
+  const A = articolePe(s, l.id);
+  if (!A.length) return Math.min(1, Math.max(0, facut(l, n, s) / total(l)));
+  let m = memoParti.get(s);
+  if (!m) memoParti.set(s, (m = new Map()));
+  let r = m.get(l.id);
+  if (!r) {
+    const cuPret = A.filter((a) => a.valoare > 0), media = cuPret.length ? cuPret.reduce((t, a) => t + a.valoare, 0) / cuPret.length : 1;
+    r = { fix: 0, vii: [] };
+    const g = A.reduce((t, a) => t + (a.valoare || media), 0);
+    for (const a of A) { const w = (a.valoare || media) / g; if (notariPe(s, a.id).length) r.vii.push([a, w]); else r.fix += w * parteArticol(a, n, s); }
+    m.set(l.id, r);
+  }
+  return r.vii.reduce((t, [a, w]) => t + w * parteArticol(a, n, s), r.fix);
+}
+const parteArticol = (a: Articol, n: number, s: Stadiu) => Math.min(1, Math.max(0, facut(a, n, s) / total(a)));
+/** Articolele fără notări nu se mai schimbă de la o zi la alta, deci se adună o singură dată. */
+const memoParti = new WeakMap<Stadiu, Map<string, { fix: number; vii: [Articol, number][] }>>();
 
 /** Cât cere graficul la sfârșitul zilei n, între 0 și 1. Zilele libere nu cer nimic, termenul nu se mută. */
 export function parteCeruta(l: Lucrare, n: number): number {
@@ -132,11 +183,11 @@ export type Fel = 'gata' | 'tarziu' | 'bine' | 'urmeaza';
 export type StareLucrare = { fel: Fel; zile: number };
 
 /** Sub două zile nu e întârziere. La lucrările cu niveluri, un nivel întreg e marja. */
-export function stare(l: Lucrare, n: number, s: Pick<Santier, 'pornire' | 'notari'>): StareLucrare {
+export function stare(l: Lucrare, n: number, s: Stadiu): StareLucrare {
   const p = parte(l, n, s);
   if (p >= 1 - EPS) return { fel: 'gata', zile: 0 };
   const z = intarziere([l], p, n);
-  const prag = cuCantitate(l) ? 1.5 : Math.max(1.5, greutate(l) / 10);
+  const prag = cuCantitate(l) || articolePe(s, l.id).length ? 1.5 : Math.max(1.5, greutate(l) / 10);
   if (z >= prag - EPS) return { fel: 'tarziu', zile: zileIntregi(z) };
   if (p === 0 && n < nrZi(l.inceput)) return { fel: 'urmeaza', zile: 0 };
   return { fel: 'bine', zile: z <= -prag ? zileIntregi(z) : 0 };
@@ -150,11 +201,11 @@ export function stareTotala(s: Santier, n: number) {
 /** Lucrările la care se lucrează acum: începute în grafic sau pe teren și neterminate la începutul zilei. */
 export const inLucru = (s: Santier, n: number) =>
   s.lucrari
-    .filter((l) => parte(l, n - 1, s) < 1 - EPS && (nrZi(l.inceput) <= n || facut(l, n, s) > 0))
+    .filter((l) => parte(l, n - 1, s) < 1 - EPS && (nrZi(l.inceput) <= n || parte(l, n, s) > 0))
     .sort((a, b) => (a.sfarsit < b.sfarsit ? -1 : a.sfarsit > b.sfarsit ? 1 : 0));
 
 /** Cât trebuie făcut pe zi, de azi până la termen. Se socotește de dimineață, ca să nu fugă ținta când notezi. */
-export function tinta(l: Lucrare, n: number, s: Pick<Santier, 'pornire' | 'notari'>) {
+export function tinta(l: Lucrare, n: number, s: Stadiu) {
   const ramas = Math.max(0, rotund(total(l) - facut(l, n - 1, s)));
   const zile = zileLucratoare(n, nrZi(l.sfarsit)), x = ramas / zile, pas = x < 10 && l.um !== 'buc' ? 10 : 1;
   return { ramas, zile, peZi: cuCantitate(l) && ramas > 0 && zile >= 5 ? Math.ceil(x * pas - EPS) / pas : null };
@@ -166,15 +217,45 @@ export const perioada = (s: Santier, a: number, b: number) => ({
   real: realizat(s, b) - realizat(s, a - 1),
 });
 
+/** Un articol văzut ca lucrare: numele și cantitatea lui, locul și termenul din grafic. Fără grafic, termenul e gol. */
+export function caLucrare(s: Santier, a: Articol): Lucrare {
+  const l = a.lucrare === null ? undefined : s.lucrari.find((x) => x.id === a.lucrare);
+  return { id: a.id, loc: l?.loc ?? a.lista, nume: a.nume, inceput: l?.inceput ?? '', sfarsit: l?.sfarsit ?? '', um: a.um, cantitate: a.cantitate };
+}
+/** Ce s-a notat poate fi o lucrare din grafic sau un articol din documentul cu banii. */
+export function gaseste(s: Santier, id: string): Lucrare | undefined {
+  const l = s.lucrari.find((x) => x.id === id), a = l ? undefined : s.articole?.find((x) => x.id === id);
+  return l ?? (a && caLucrare(s, a));
+}
+/** Lucrarea așa cum se notează: dacă are un singur articol, direct cu cantitatea lui. */
+export function deNotat(s: Santier, l: Lucrare): Lucrare {
+  const A = articolePe(s, l.id);
+  return A.length === 1 ? { ...caLucrare(s, A[0]), nume: l.nume } : l;
+}
+
+// ---------- bani
+
+/** Lei făcuți la un articol până la sfârșitul zilei n, și ce trece peste cantitatea din document. */
+export const lei = (a: Articol, n: number, s: Stadiu) => (a.valoare > 0 ? (a.valoare * brut(a, n, s)) / total(a) : a.executat);
+
+export type Bani = { total: number; facut: number; ramas: number };
+export function bani(A: Articol[], n: number, s: Stadiu): Bani {
+  const r = { total: 0, facut: 0, ramas: 0 };
+  for (const a of A) { const f = lei(a, n, s); r.total += a.valoare; r.facut += f; r.ramas += Math.max(0, a.valoare - f); }
+  return r;
+}
+/** Lei făcuți între două zile, inclusiv. */
+export const leiPerioada = (s: Santier, a: number, b: number) => bani(s.articole ?? [], b, s).facut - bani(s.articole ?? [], a - 1, s).facut;
+
 /** Notările unei zile, câte un rând pe lucrare. Cantitățile se adună, la niveluri rămâne ultimul. */
 export function peZi(s: Santier, zi: string): { lucrare: Lucrare; valoare: number }[] {
   const m = new Map<string, number>();
   for (const x of [...s.notari].sort((a, b) => a.id - b.id)) {
     if (x.zi !== zi) continue;
-    const l = s.lucrari.find((y) => y.id === x.lucrare);
+    const l = gaseste(s, x.lucrare);
     if (l) m.set(l.id, cuCantitate(l) ? rotund((m.get(l.id) ?? 0) + x.valoare) : x.valoare);
   }
-  return [...m].map(([id, valoare]) => ({ lucrare: s.lucrari.find((y) => y.id === id)!, valoare }));
+  return [...m].map(([id, valoare]) => ({ lucrare: gaseste(s, id)!, valoare }));
 }
 
 // ---------- scris și citit numere
@@ -198,6 +279,9 @@ export function citesteNumar(t: string): number | null {
 }
 
 // ---------- cuvinte
+
+/** 1234567.4 devine „1.234.567 lei” */
+export const inLei = (x: number) => `${numar(Math.round(x), 0)} lei`;
 
 const LUNI = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie'];
 const SCURT = ['ian', 'feb', 'mar', 'apr', 'mai', 'iun', 'iul', 'aug', 'sep', 'oct', 'nov', 'dec'];
