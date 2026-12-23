@@ -1,4 +1,4 @@
-import { router, Stack } from 'expo-router';
+import { router, Stack, useCanGoBack } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Buton, Icoana, Rand, Sectiune, T } from '@/componente/baza';
@@ -9,7 +9,7 @@ import { puneStare, puneZiPornire, useAzi, useDate } from '@/lib/date';
 
 /** O singură dată, la început: ce era deja făcut. Fără asta, totul ar părea întârziat. */
 export default function Gata() {
-  const d = useDate(), azi = useAzi(), c = useCulori();
+  const d = useDate(), azi = useAzi(), c = useCulori(), areInapoi = useCanGoBack();
   // Împărțirea pe secțiuni nu se schimbă în timp ce bifezi, ca rândurile să nu sară.
   const [{ trecute, acum }] = useState(() => ({
     trecute: d.lucrari.filter((l) => nrZi(l.sfarsit) < azi.n),
@@ -23,7 +23,7 @@ export default function Gata() {
       sub={`${l.loc}${stari[l.id] && !eGata(l) ? ` · ${cuCantitate(l) ? `${cat(l, stari[l.id])} din ${numar(total(l))}` : `${cat(l, stari[l.id])} gata`}` : ''}`}
       onPress={() => puneStare(l.id, eGata(l) ? null : total(l))} eticheta={`${l.nume}, ${l.loc}, ${eGata(l) ? 'gata' : 'nu e gata'}`}
       stanga={<Icoana nume={eGata(l) ? 'checkmark.circle.fill' : 'circle'} web={eGata(l) ? 'check_circle' : 'radio_button_unchecked'} culoare={eGata(l) ? 'bine' : 'slab'} marime={28} />}
-      dreapta={eGata(l) ? undefined : (
+      actiune={eGata(l) ? undefined : (
         <Pressable accessibilityRole="button" accessibilityLabel={`Cât e făcut la ${l.nume}, ${l.loc}`} hitSlop={8}
           onPress={() => router.push({ pathname: '/noteaza/cat', params: { id: l.id, pornire: '1' } })}
           style={{ backgroundColor: c.camp, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 10 }}>
@@ -34,7 +34,7 @@ export default function Gata() {
 
   return (
     <Pagina>
-      {router.canGoBack() ? null : (
+      {areInapoi ? null : (
         <Stack.Screen options={{ headerLeft: () => (
           <Pressable accessibilityRole="button" hitSlop={10} onPress={() => router.replace('/inceput')} style={{ paddingHorizontal: 12, paddingVertical: 6 }}><T culoare="plan">Alt grafic</T></Pressable>
         ) }} />

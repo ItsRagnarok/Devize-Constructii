@@ -51,13 +51,13 @@ export const Masura = ({ text, valoare, parte, culoare }: { text: string; valoar
   </View>
 );
 
-export function Rand({ titlu, sub, dreapta, stanga, onPress, eticheta, ultim }: { titlu: string; sub?: string; dreapta?: ReactNode; stanga?: ReactNode; onPress?: () => void; eticheta?: string; ultim?: boolean }) {
+export function Rand({ titlu, sub, dreapta, stanga, actiune, onPress, eticheta, ultim }: { titlu: string; sub?: string; dreapta?: ReactNode; stanga?: ReactNode; actiune?: ReactNode; onPress?: () => void; eticheta?: string; ultim?: boolean }) {
   const c = useCulori();
-  return (
+  const rand = (
     <Pressable accessibilityRole={onPress ? 'button' : undefined} accessibilityLabel={eticheta} disabled={!onPress} onPress={onPress}
       style={({ pressed }) => [s.rand, { backgroundColor: pressed ? c.camp : c.fundal }]}>
       {stanga}
-      <View style={[s.miez, { borderBottomColor: c.linie, borderBottomWidth: ultim ? 0 : StyleSheet.hairlineWidth }]}>
+      <View style={[s.miez, { borderBottomColor: c.linie, borderBottomWidth: ultim ? 0 : StyleSheet.hairlineWidth }, actiune ? { paddingRight: 104 } : null]}>
         <View style={{ flex: 1, gap: 2 }}>
           <T fel="tare">{titlu}</T>
           {sub ? <T fel="mic" culoare="slab">{sub}</T> : null}
@@ -66,6 +66,8 @@ export function Rand({ titlu, sub, dreapta, stanga, onPress, eticheta, ultim }: 
       </View>
     </Pressable>
   );
+  // Al doilea buton stă lângă rând, nu în el, ca să fie găsit și de cititorul de ecran.
+  return actiune ? <View>{rand}<View pointerEvents="box-none" style={s.actiune}>{actiune}</View></View> : rand;
 }
 
 export const Sectiune = ({ children }: { children: ReactNode }) => <T fel="titlu" accessibilityRole="header" style={{ paddingHorizontal: 20, paddingTop: 28, paddingBottom: 6 }}>{children}</T>;
@@ -73,5 +75,6 @@ export const Sectiune = ({ children }: { children: ReactNode }) => <T fel="titlu
 const s = StyleSheet.create({
   buton: { minHeight: 56, borderRadius: 10, justifyContent: 'center', paddingHorizontal: 20, paddingVertical: 14 },
   rand: { flexDirection: 'row', alignItems: 'center', paddingLeft: 20, gap: 14 },
+  actiune: { position: 'absolute', right: 20, top: 0, bottom: 0, justifyContent: 'center' },
   miez: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 62, paddingVertical: 10, paddingRight: 20 },
 });

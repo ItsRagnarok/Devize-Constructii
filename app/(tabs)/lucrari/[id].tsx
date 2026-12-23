@@ -22,8 +22,8 @@ export default function DetaliuLucrare() {
         <Masura text="Graficul cere" valoare={procent(parteCeruta(l, n))} parte={parteCeruta(l, n)} culoare="plan" />
         <Masura text="Ai făcut" valoare={cuCantitate(l) ? `${numar(q)} din ${numar(total(l))} ${l.um}` : `${q} din 10`} parte={parte(l, n, d)} culoare={s.culoare === 'tarziu' ? 'tarziu' : 'bine'} />
         <View style={{ gap: 2 }}>
-          <T culoare="slab">Începe {dataLunga(nrZi(l.inceput))}</T>
-          <T culoare="slab">Termen {dataLunga(nrZi(l.sfarsit))}</T>
+          <T culoare="slab">Început: {dataLunga(nrZi(l.inceput))}</T>
+          <T culoare="slab">Termen: {dataLunga(nrZi(l.sfarsit))}</T>
         </View>
         <Buton text="Notează" onPress={() => router.push({ pathname: '/noteaza/cat', params: { id: l.id } })} />
       </View>

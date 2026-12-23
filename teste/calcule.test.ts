@@ -121,3 +121,14 @@ test('exemplul arată la fel oricând', () => {
     assert.equal(c.inLucru(s, z(azi)).length, 5);
   }
 });
+
+test('găsite la verificare: punct zecimal, zecimale în fișier, ținte mici, avans de o zi și jumătate', () => {
+  assert.equal(c.citesteNumar('0.125'), 0.13);
+  assert.equal(c.citesteNumar('1.200'), 1200);
+  const g = citesteGrafic(JSON.stringify({ format: 'polyx', nume: 'X', lucrari: [{ id: 't', loc: 'A', nume: 'Armătură', inceput: '2027-02-01', sfarsit: '2027-04-30', um: 't', cantitate: 12.344 }] }));
+  assert.equal(g.lucrari[0].cantitate, 12.34);
+  const s = { pornire: { zi: '2027-02-01', stari: {} }, notari: [] };
+  assert.equal(c.tinta(g.lucrari[0], z('2027-02-01'), s).peZi, 0.2);
+  assert.equal(c.stare(L[0], z('2027-02-01'), { ...s, pornire: { ...s.pornire, stari: { a: 105 } } }).zile, -2); // 25% la 10%: 1,5 zile
+  assert.ok(c.greutate({ ...L[0], inceput: '2023-03-01', sfarsit: '2023-12-15' }) > 150);
+});

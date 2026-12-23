@@ -12,6 +12,12 @@ Aplicație iPhone pentru inginerul de șantier. Compară ce cere graficul de exe
 npm ci
 ```
 
+Pe iPhone se deschide în Expo Go, cu același cont Expo ca pe calculator:
+
+```bash
+npx expo login
+```
+
 ```bash
 npx expo start
 ```

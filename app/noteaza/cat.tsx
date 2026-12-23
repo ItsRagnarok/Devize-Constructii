@@ -6,7 +6,7 @@ import { Bara, Buton, T } from '@/componente/baza';
 import { useCulori } from '@/componente/culori';
 import { useInchide } from '@/componente/Inchide';
 import { Pagina } from '@/componente/Pagina';
-import { citesteNumar, cuCantitate, facut, numar, nrZi, total } from '@/lib/calcule';
+import { citesteNumar, cuCantitate, facut, numar, nrZi, peZi, total } from '@/lib/calcule';
 import { adauga, modifica, puneStare, sterge, useAzi, useDate } from '@/lib/date';
 import { vibreaza } from '@/lib/sistem';
 
@@ -26,13 +26,18 @@ export default function Cat() {
   const altele = pornire ? 0 : facut(l, cantitate ? Math.max(azi.n, nrZi(zi)) : nrZi(zi), d, veche?.id);
   const dupa = v === null ? altele : cantitate ? altele + v : v;
   const ramas = Math.max(0, Math.round((tot - altele) * 100) / 100), peste = Math.round((dupa - tot) * 100) / 100;
+  const dejaZi = !veche && !pornire && cantitate ? peZi(d, zi).find((x) => x.lucrare.id === l.id)?.valoare : undefined;
   const sePoate = v !== null && (pornire || (cantitate ? v > 0 : v !== altele || !!veche));
 
   const salveaza = () => {
     if (v === null) return;
     if (pornire) puneStare(l.id, v || null);
-    else if (veche) modifica({ ...veche, zi, valoare: v });
-    else adauga({ lucrare: l.id, zi, valoare: v });
+    else if (veche && cantitate) modifica({ ...veche, zi, valoare: v });
+    else {
+      // La niveluri contează ultima notare, deci cea corectată trece la urmă.
+      if (veche) sterge(veche.id);
+      adauga({ lucrare: l.id, zi, valoare: v });
+    }
     vibreaza();
     inchide();
   };
@@ -41,8 +46,8 @@ export default function Cat() {
     <Pagina>
       <Stack.Screen options={{ title: pornire ? 'Cât era gata?' : cantitate ? 'Cât ai făcut?' : 'Cât e gata?' }} />
       <View style={{ paddingHorizontal: 20, paddingTop: 8, gap: 18 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-          <View style={{ flex: 1 }}><T fel="titlu">{l.nume}</T><T culoare="slab">{l.loc}</T></View>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+          <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 190 }}><T fel="titlu">{l.nume}</T><T culoare="slab">{l.loc}</T></View>
           {pornire ? null : <AlegeZi zi={zi} min={d.pornire.zi || azi.zi} max={azi.zi} onZi={setZi} />}
         </View>
 
@@ -73,10 +78,12 @@ export default function Cat() {
           </View>
         )}
 
+        {dejaZi ? <T culoare="slab">{`Ai notat deja ${numar(dejaZi)} ${l.um} în ziua asta. Ce scrii acum se adaugă.`}</T> : null}
+
         <View style={{ gap: 6 }}>
           <Bara parte={dupa / tot} culoare={dupa >= tot ? 'bine' : 'plan'} />
           <T culoare={peste > 0 ? 'tarziu' : 'slab'}>
-            {peste > 0 && cantitate ? `Cu ${numar(peste)} ${l.um} peste cantitatea din listă`
+            {peste > 0 && cantitate ? `${numar(peste)} ${l.um} peste cantitatea din grafic`
               : cantitate ? `${numar(dupa)} din ${numar(tot)} ${l.um}` : `${numar(dupa)} din 10 gata`}
           </T>
           {cantitate && ramas > 0 && v !== ramas ? (

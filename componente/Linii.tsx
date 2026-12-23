@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Platform, View } from 'react-native';
 import Svg, { Circle, Line, Path, Text as SvgText } from 'react-native-svg';
-import { cerut, dataScurta, lunaScurt, nrZi, procent, realizat, type Santier, textZi, ziSaptamana } from '@/lib/calcule';
+import { cerut, dataScurta, lunaScurt, nrZi, procent, realizat, type Santier, stareTotala, textZi, ziSaptamana } from '@/lib/calcule';
 import { T } from './baza';
 import { useCulori } from './culori';
 
@@ -23,7 +23,7 @@ export function Linii({ a, b, n, s, fel }: { a: number; b: number; n: number; s:
 
   const x = (z: number) => ((z - a + 1) / (b - a + 1)) * (w - 2) + 1, y = (v: number) => SUS + (1 - (v - lo) / (hi - lo)) * (H - SUS - JOS);
   const drum = (P: [number, number][]) => P.map(([z, v], i) => `${i ? 'L' : 'M'}${x(z).toFixed(1)} ${y(v).toFixed(1)}`).join('');
-  const acum = real[real.length - 1][1], planAcum = cerut(s.lucrari, n), culoare = acum < planAcum - 0.0005 ? c.tarziu : c.bine;
+  const acum = real[real.length - 1][1], planAcum = cerut(s.lucrari, n), culoare = stareTotala(s, n).zile > 0 ? c.tarziu : c.bine;
   const font = Platform.OS === 'web' ? 'system-ui, sans-serif' : undefined;
 
   const axa: [number, string][] = [];
@@ -51,8 +51,8 @@ export function Linii({ a, b, n, s, fel }: { a: number; b: number; n: number; s:
           <Path d={drum(real)} stroke={culoare} strokeWidth={3.5} strokeLinejoin="round" strokeLinecap="round" fill="none" />
           <Circle cx={x(n)} cy={y(acum)} r={6} fill={culoare} stroke={c.fundal} strokeWidth={2} />
           {axa.map(([z, t], i) => {
-            const px = x(z);
-            return px > w - 14 && fel ? null : <SvgText key={i} x={Math.max(px, fel ? 14 : 6)} y={H - 8} fill={c.slab} fontSize={13} fontFamily={font} textAnchor="middle">{t}</SvgText>;
+            const px = x(z), azi = fel === 0 && z === n - 0.5;
+            return px > w - 22 && fel ? null : <SvgText key={i} x={Math.max(px, fel ? 22 : 6)} y={H - 8} fill={azi ? c.plan : c.slab} fontWeight={azi ? '700' : '400'} fontSize={13} fontFamily={font} textAnchor="middle">{t}</SvgText>;
           })}
         </Svg>
       ) : null}

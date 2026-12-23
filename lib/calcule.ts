@@ -42,7 +42,7 @@ export function sarbatori(an: number): number[] {
   return [...fixe.map((x) => nrZi(`${an}-${x}`)), paste - 2, paste, paste + 1, paste + 49, paste + 50];
 }
 
-const AN0 = 2024, AN1 = 2036;
+const AN0 = 2015, AN1 = 2045;
 const ZI0 = nrZi(`${AN0}-01-01`), ZI1 = nrZi(`${AN1}-12-31`);
 const cumul: number[] = (() => {
   const libere = new Set<number>();
@@ -126,6 +126,8 @@ export function intarziere(L: Lucrare[], real: number, n: number): number {
   return Math.min(0, index(n) - loc);
 }
 
+const zileIntregi = (z: number) => Math.sign(z) * Math.round(Math.abs(z));
+
 export type Fel = 'gata' | 'tarziu' | 'bine' | 'urmeaza';
 export type StareLucrare = { fel: Fel; zile: number };
 
@@ -135,14 +137,14 @@ export function stare(l: Lucrare, n: number, s: Pick<Santier, 'pornire' | 'notar
   if (p >= 1 - EPS) return { fel: 'gata', zile: 0 };
   const z = intarziere([l], p, n);
   const prag = cuCantitate(l) ? 1.5 : Math.max(1.5, greutate(l) / 10);
-  if (z >= prag - EPS) return { fel: 'tarziu', zile: Math.round(z) };
+  if (z >= prag - EPS) return { fel: 'tarziu', zile: zileIntregi(z) };
   if (p === 0 && n < nrZi(l.inceput)) return { fel: 'urmeaza', zile: 0 };
-  return { fel: 'bine', zile: z <= -prag ? Math.round(z) : 0 };
+  return { fel: 'bine', zile: z <= -prag ? zileIntregi(z) : 0 };
 }
 
 export function stareTotala(s: Santier, n: number) {
   const real = realizat(s, n), plan = cerut(s.lucrari, n), z = intarziere(s.lucrari, real, n);
-  return { real, plan, zile: Math.abs(z) < 1.5 ? 0 : Math.round(z) };
+  return { real, plan, zile: Math.abs(z) < 1.5 ? 0 : zileIntregi(z) };
 }
 
 /** Lucrările la care se lucrează acum: începute în grafic sau pe teren și neterminate la începutul zilei. */
@@ -154,8 +156,8 @@ export const inLucru = (s: Santier, n: number) =>
 /** Cât trebuie făcut pe zi, de azi până la termen. Se socotește de dimineață, ca să nu fugă ținta când notezi. */
 export function tinta(l: Lucrare, n: number, s: Pick<Santier, 'pornire' | 'notari'>) {
   const ramas = Math.max(0, rotund(total(l) - facut(l, n - 1, s)));
-  const zile = zileLucratoare(n, nrZi(l.sfarsit));
-  return { ramas, zile, peZi: cuCantitate(l) && ramas > 0 && zile >= 5 ? Math.ceil(ramas / zile) : null };
+  const zile = zileLucratoare(n, nrZi(l.sfarsit)), x = ramas / zile, pas = x < 10 && l.um !== 'buc' ? 10 : 1;
+  return { ramas, zile, peZi: cuCantitate(l) && ramas > 0 && zile >= 5 ? Math.ceil(x * pas - EPS) / pas : null };
 }
 
 /** Cât a cerut graficul și cât s-a făcut între două zile, inclusiv. */
@@ -189,7 +191,7 @@ export const procent = (x: number) => numar(Math.min(x < 1 - EPS ? 0.999 : 1, x)
 export function citesteNumar(t: string): number | null {
   let s = t.replace(/\s/g, '');
   if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
-  else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+  else if (/^[1-9]\d{0,2}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
   if (!/^\d*\.?\d*$/.test(s) || !/\d/.test(s)) return null;
   const x = rotund(Number(s));
   return Number.isFinite(x) ? x : null;

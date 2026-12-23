@@ -1,11 +1,12 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useColorScheme } from 'react-native';
+import { LogBox, useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useCulori } from '@/componente/culori';
 import { useDate } from '@/lib/date';
 
-export const unstable_settings = { anchor: '(tabs)' };
+// Mesaj de dezvoltare fără urmări: meniul apare abia după „Începem”.
+LogBox.ignoreLogs(["The action 'PRELOAD'"]);
 
 export default function Radacina() {
   const d = useDate(), areGrafic = d.lucrari.length > 0, aInceput = areGrafic && !!d.pornire.zi;

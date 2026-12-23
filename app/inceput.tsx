@@ -31,8 +31,8 @@ export default function Inceput() {
     <ScrollView style={{ backgroundColor: c.fundal }} contentContainerStyle={{ flexGrow: 1, paddingTop: i.top + 48, paddingBottom: i.bottom + 24, paddingHorizontal: 24, width: '100%', maxWidth: 520, alignSelf: 'center' }}>
       <T fel="urias" accessibilityRole="header">Ești la timp cu lucrarea?</T>
       <View style={{ gap: 28, paddingTop: 40, paddingBottom: 40, flex: 1 }}>
-        <Sursa icoana={<Icoana nume="calendar" web="calendar_month" culoare="plan" marime={32} />} titlu="Graficul spune ce trebuie făcut" sub="Îl aduci o singură dată." />
-        <Sursa icoana={<Icoana nume="square.and.pencil" web="edit_square" culoare="tarziu" marime={32} />} titlu="Tu spui ce s-a făcut" sub="În fiecare zi, câteva secunde." />
+        <Sursa icoana={<Icoana nume="calendar" web="calendar_month" culoare="plan" marime={32} />} titlu="Graficul spune ce trebuie făcut" sub="E un fișier pe care îl primești și îl alegi din telefon, o singură dată." />
+        <Sursa icoana={<Icoana nume="square.and.pencil" web="edit_square" culoare="tarziu" marime={32} />} titlu="Tu spui ce s-a făcut" sub="Scrii în fiecare zi cât ai lucrat." />
         <Sursa icoana={<Icoana nume="equal.circle" web="equal" culoare="bine" marime={32} />} titlu="Aplicația le compară" sub="Și îți spune câte zile ai întârziere." />
       </View>
       <View style={{ gap: 12 }}>

@@ -1,8 +1,8 @@
 import { router, Stack } from 'expo-router';
-import { Pressable, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 import { Buton, Icoana, Masura, Rand, Sectiune, T } from '@/componente/baza';
 import { Pagina } from '@/componente/Pagina';
-import { cat, cuCantitate, dataLunga, dataScurta, inLucru, type Lucrare, numar, nrZi, parte, peZi, procent, stareTotala, tinta, verdict } from '@/lib/calcule';
+import { cat, cuCantitate, dataLunga, dataScurta, facut, inLucru, type Lucrare, numar, nrZi, parte, peZi, procent, stareTotala, tinta, total, verdict } from '@/lib/calcule';
 import { goleste, useAzi, useDate } from '@/lib/date';
 import { intreaba } from '@/lib/sistem';
 
@@ -13,12 +13,12 @@ export default function Azi() {
   const deFacut = (l: Lucrare) => {
     const o = tinta(l, n, d);
     if (!cuCantitate(l)) return `termen ${dataScurta(nrZi(l.sfarsit))}`;
-    return o.peZi ? `cam ${numar(o.peZi)} ${l.um} pe zi` : `mai sunt ${numar(o.ramas)} ${l.um}, termen ${dataScurta(nrZi(l.sfarsit))}`;
+    return o.peZi ? `trebuie cam ${numar(o.peZi)} ${l.um} pe zi` : `mai sunt ${numar(Math.max(0, total(l) - facut(l, n, d)))} ${l.um}, termen ${dataScurta(nrZi(l.sfarsit))}`;
   };
   const altGrafic = () => intreaba('Începi cu alt grafic?', 'Se șterge tot ce ai notat în telefon.', 'Șterge și începe', goleste);
   const schimba = (
-    <Pressable accessibilityRole="button" accessibilityLabel="Alt grafic" hitSlop={10} onPress={altGrafic} style={{ padding: 6 }}>
-      <Icoana nume="arrow.triangle.2.circlepath" web="sync" culoare="plan" />
+    <Pressable accessibilityRole="button" hitSlop={10} onPress={altGrafic} style={{ padding: 6 }}>
+      <T culoare="plan">Alt grafic</T>
     </Pressable>
   );
 
@@ -29,7 +29,7 @@ export default function Azi() {
         <View>
           <T culoare="slab">{dataLunga(n)}</T>
           <T fel="mic" culoare="slab" numberOfLines={1}>{d.nume}</T>
-          <T fel="urias" culoare={bine ? 'bine' : 'tarziu'} adjustsFontSizeToFit numberOfLines={1} style={{ paddingTop: 10 }}>{verdict(t.zile)}</T>
+          <T fel="urias" culoare={bine ? 'bine' : 'tarziu'} adjustsFontSizeToFit numberOfLines={Platform.OS === 'web' ? 2 : 1} style={{ paddingTop: 10 }}>{verdict(t.zile)}</T>
         </View>
         <Masura text="Graficul cere" valoare={procent(t.plan)} parte={t.plan} culoare="plan" />
         <Masura text="Ai făcut" valoare={procent(t.real)} parte={t.real} culoare={bine ? 'bine' : 'tarziu'} />

@@ -7,18 +7,19 @@ const eZi = (x: unknown): x is string => typeof x === 'string' && /^\d{4}-\d{2}-
 /** Citește fișierul PolyX cu graficul. Aruncă un mesaj pe înțelesul inginerului. */
 export function citesteGrafic(text: string): Grafic {
   let d: any;
-  try { d = JSON.parse(text.replace(/^\uFEFF/, '')); } catch { throw new Error('Acesta nu e un grafic PolyX.'); }
-  if (d?.format !== 'polyx' || !Array.isArray(d.lucrari) || !d.lucrari.length) throw new Error('Acesta nu e un grafic PolyX.');
+  try { d = JSON.parse(text.replace(/^\uFEFF/, '')); } catch { throw new Error('Acesta nu e un grafic PolyX. Alege fișierul PolyX pe care l-ai primit.'); }
+  if (d?.format !== 'polyx' || !Array.isArray(d.lucrari) || !d.lucrari.length) throw new Error('Acesta nu e un grafic PolyX. Alege fișierul PolyX pe care l-ai primit.');
   const vazute = new Set<string>();
   const lucrari = d.lucrari.map((x: any, i: number): Lucrare => {
     const id = String(x?.id ?? ''), nume = String(x?.nume ?? '').trim();
     if (!id || !nume || vazute.has(id) || !eZi(x.inceput) || !eZi(x.sfarsit) || x.sfarsit < x.inceput)
       throw new Error(`Lucrarea ${i + 1} din fișier nu e completă.`);
     vazute.add(id);
-    const areCantitate = typeof x.um === 'string' && x.um && typeof x.cantitate === 'number' && x.cantitate > 0;
+    // Două zecimale, ca la notare, altfel lucrarea n-ar ajunge niciodată la 100%.
+    const q = typeof x.cantitate === 'number' ? Math.round(x.cantitate * 100) / 100 : 0, areCantitate = typeof x.um === 'string' && x.um && q > 0;
     return {
       id, nume, loc: String(x.loc ?? '').trim() || 'Lucrare', inceput: x.inceput, sfarsit: x.sfarsit,
-      um: areCantitate ? x.um : null, cantitate: areCantitate ? x.cantitate : null,
+      um: areCantitate ? x.um : null, cantitate: areCantitate ? q : null,
     };
   });
   return { nume: String(d.nume ?? '').trim() || 'Lucrarea mea', lucrari };
