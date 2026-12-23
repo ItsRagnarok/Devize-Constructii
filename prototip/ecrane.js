@@ -51,7 +51,7 @@ const umple = () => requestAnimationFrame(() => requestAnimationFrame(() => docu
 })));
 
 const stare = (f) => ({ gata: ['Gata', 'ok'], timp: ['La timp', ''], urma: [nz(f.urma) + ' în urmă', 'red'], depasit: ['Termen depășit', 'red'], urmeaza: ['Începe pe ' + zi(f.inceput, { day: 'numeric', month: 'short' }), ''], fara: ['Fără termen', ''] })[f.stare] || ['', ''];
-const inel = (p, c) => `<svg class="ring" viewBox="0 0 42 42" style="--c:${c}" aria-hidden="true"><circle cx="21" cy="21" r="17"/>${p > 0 ? `<circle class="p" cx="21" cy="21" r="17" stroke-dasharray="${p * 106.8} 107"/>` : ''}</svg>`;
+const inel = (p, c) => `<span class="sq" style="--c:${c}" aria-hidden="true"><i style="height:${p * 100}%"></i></span>`;
 const ritm = (a, f) => { if (!f.ramase || !a.rest) return ''; const r = a.rest / f.ramase; return a.um === 'buc' ? (r <= 1 ? '' : `${nr(Math.ceil(r))} buc pe zi`) : `${nr(r < 10 ? Math.ceil(r * 10) / 10 : Math.ceil(r))} ${a.um} pe zi`; };
 const intrari = (z) => S.log.filter((e) => e.d === z).sort((a, b) => b.id - a.id);
 const randNota = (e) => { const a = art(e.a), f = faza(a.faza); return `<button class="row" data-do="edit" data-id="${e.id}"><i class="dot" style="background:${f.c}"></i><span>${a.nume}<small>${f.nume}</small></span><span class="r num">${nr(e.q)} ${a.um}<small>${lei(e.q * a.pret)}</small></span></button>`; };
@@ -62,7 +62,7 @@ const P = {
     const f1 = inU.flatMap((f) => { const a = f.art.filter((x) => x.rest > 0).sort((x, y) => y.rest * y.pret - x.rest * x.pret)[0]; return a ? [{ f, a }] : []; }).slice(0, 3);
     return `<div class="hero"><div class="t"><h1>${LUCRARE.nume}</h1><span>${mare(zi(z, { weekday: 'long', day: 'numeric', month: 'long' }))}</span></div>${hala()}
 <div class="big num"><div><b>${pc1(T.p)}</b><small>gata din toată lucrarea</small></div><div class="z r"><b>+${pc1(d)}</b><small>făcut azi</small></div></div>
-<div class="bar"><i style="width:${(T.p - d) * 100}%;border-radius:5px 0 0 5px"></i><i class="n" style="left:${(T.p - d) * 100}%;width:${d * 100}%"></i>${T.planP ? `<u style="left:${T.planP * 100}%"></u>` : ''}</div>
+<div class="bar"><i style="width:${(T.p - d) * 100}%"></i><i class="n" style="left:${(T.p - d) * 100}%;width:${d * 100}%"></i>${T.planP ? `<u style="left:${T.planP * 100}%"></u>` : ''}</div>
 <div class="leg num"><span>Mai sunt ${lei(T.val - T.exec)}</span>${T.planP ? `<b>${dif >= -.005 ? 'În grafic' : pc1(-dif) + ' sub plan'}</b>` : ''}</div></div>
 <div class="in"><button class="cta" data-do="noteaza">${ic(I.plus)}Notează ce s-a făcut</button>
 <section><h2>Azi${n.length ? ` · ${lei(leiZi(z))}` : ''}</h2><div class="card">${n.map(randNota).join('') || '<p class="pad" style="color:var(--mut)">Încă nimic notat azi.</p>'}</div></section>
@@ -102,7 +102,7 @@ function curba() {
   for (let i = 0; i < L; i += pasi) pas(i); pas(L); if (z < b) fa.push([X(z), Y(T.p)]);
   const F = fa.map((p) => p.join()).join(' '), u = fa[fa.length - 1];
   s.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  s.innerHTML = `<path d="M0 ${H - 4}H${W}M0 ${Y(.5)}H${W}M0 ${Y(1)}H${W}" stroke="var(--line)"/><polygon points="${fa[0][0]},${H - 4} ${F} ${u[0]},${H - 4}" fill="var(--acc)" opacity=".2"/><polyline points="${pl.join(' ')}" fill="none" stroke="var(--mut)" stroke-width="2" stroke-dasharray="5 4"/><polyline points="${F}" fill="none" stroke="var(--acc)" stroke-width="3.5" stroke-linejoin="round"/><circle cx="${u[0]}" cy="${u[1]}" r="5.5" fill="var(--acc)" stroke="var(--card)" stroke-width="2"/><text x="${Math.min(W - 40, u[0] + 10)}" y="${Math.min(H - 12, u[1] + 24)}" font-size="14" font-weight="600" fill="var(--accT)">făcut</text><text x="${W - 4}" y="${Y(1) + 22}" text-anchor="end" font-size="14" fill="var(--mut)">plan</text>`;
+  s.innerHTML = `<path d="M0 ${H - 4}H${W}M0 ${Y(.5)}H${W}M0 ${Y(1)}H${W}" stroke="var(--line)"/><polygon points="${fa[0][0]},${H - 4} ${F} ${u[0]},${H - 4}" fill="var(--acc)" opacity=".2"/><polyline points="${pl.join(' ')}" fill="none" stroke="var(--mut)" stroke-width="2" stroke-dasharray="5 4"/><polyline points="${F}" fill="none" stroke="var(--acc)" stroke-width="3.5"/><rect x="${u[0] - 5}" y="${u[1] - 5}" width="10" height="10" fill="var(--acc)" stroke="var(--card)" stroke-width="2"/><text x="${Math.min(W - 40, u[0] + 10)}" y="${Math.min(H - 12, u[1] + 24)}" font-size="14" font-weight="600" fill="var(--accT)">făcut</text><text x="${W - 4}" y="${Y(1) + 22}" text-anchor="end" font-size="14" fill="var(--mut)">plan</text>`;
 }
 function desen(sus) {
   recalc(); const p = $('page'), y = p.scrollTop; p.innerHTML = P[tab](); p.scrollTop = sus ? 0 : y;
@@ -117,7 +117,7 @@ const V = {
     const f = faza(id), s = stare(f);
     return cap(f.nume, stiva.length > 1 ? I.inap : I.x) + `<div class="sb"><section class="card pad"><div class="ba num" style="align-items:baseline"><b style="font-size:40px;letter-spacing:-1.5px;line-height:1">${pc(f.p >= .9999 ? 1 : Math.min(.99, f.p))}</b><span class="${s[1]}">${s[0]}</span></div><div class="bar" style="margin:12px 0"><i style="width:${f.p * 100}%;background:${f.c}"></i></div><div class="ba num"><span>${lei(f.exec)} făcut</span><span>${lei(f.val - f.exec)} rămas</span></div></section>
 <section class="card pad"><div class="dt"><label for="d1">Începe<input type="date" id="d1" data-dt="inceput" data-f="${f.id}" value="${f.inceput || ''}"></label><label for="d2">Se termină<input type="date" id="d2" data-dt="final" data-f="${f.id}" value="${f.final || ''}"></label></div></section>
-<section><h2>Articole</h2><div class="card">${[...f.art].sort((a, b) => (a.p >= 1) - (b.p >= 1)).map((a) => `<button class="row" data-do="art" data-a="${a.id}">${inel(a.p, f.c)}<span>${a.nume}<small class="num">${a.rest ? 'Mai sunt ' + nr(a.rest) + ' ' + a.um + (f.stare !== 'urmeaza' && ritm(a, f) ? ', ' + ritm(a, f) : '') : 'Terminat'}</small></span><span class="r num">${pa(a.p)}</span></button>`).join('')}</div></section></div>`;
+<section><h2>Articole</h2><div class="card">${[...f.art].sort((a, b) => (a.p >= 1) - (b.p >= 1)).map((a) => `<button class="row" data-do="art" data-a="${a.id}">${inel(a.p, f.c)}<span class="g">${a.nume}<small class="num">${a.rest ? 'Mai sunt ' + nr(a.rest) + ' ' + a.um + (f.stare !== 'urmeaza' && ritm(a, f) ? ', ' + ritm(a, f) : '') : 'Terminat'}</small></span><span class="r num">${pa(a.p)}</span></button>`).join('')}</div></section></div>`;
   },
   art({ a: id }) {
     const a = art(id), f = faza(a.faza), l = S.log.filter((e) => e.a === id).sort((x, y) => x.d < y.d ? 1 : -1);
@@ -133,12 +133,12 @@ const V = {
   },
   nota() {
     const alt = C.edit || C.z !== azi();
-    return cap(C.edit ? 'Modifică' : alt ? 'Ce s-a făcut pe ' + zi(C.z) + '?' : 'Ce s-a făcut azi?', I.x, C.edit ? `<button class="ic red" data-do="sterge" aria-label="Șterge">${ic(I.cos)}</button>` : '') + `<div class="sb">${C.edit ? '' : `<div class="card pad"><textarea id="text" aria-label="Ce s-a făcut" placeholder="30 mp gips-carton, 12 m țeavă și 2 uși" autocapitalize="sentences" enterkeyhint="done">${esc(C.text)}</textarea><small>Scrie sau apasă microfonul de pe tastatură și spune.</small></div>`}<div id="linii" style="display:grid;gap:10px"></div><div id="rec"></div></div><div class="sf"><button class="cta" id="salv" data-do="salveaza"></button></div>`;
+    return cap(C.edit ? 'Modifică' : alt ? 'Ce s-a făcut pe ' + zi(C.z) + '?' : 'Ce s-a făcut azi?', I.x, C.edit ? `<button class="ic red" data-do="sterge" aria-label="Șterge">${ic(I.cos)}</button>` : '') + `<div class="sb">${C.edit ? '' : `<div class="card pad"><textarea id="text" aria-label="Ce s-a făcut" placeholder="30 mp gips-carton, 12 m țeavă și 2 uși" autocapitalize="sentences" enterkeyhint="done">${esc(C.text)}</textarea><small>Scrie sau apasă microfonul de pe tastatură și spune.</small></div>`}<div id="linii" style="display:grid"></div><div id="rec"></div></div><div class="sf"><button class="cta" id="salv" data-do="salveaza"></button></div>`;
   }
 };
 const listaArt = (q) => {
   const but = (a) => `<button class="row" data-do="pune" data-a="${a.id}"><span>${a.nume}<small>${a.rest ? 'Mai sunt ' + nr(a.rest) + ' ' + a.um : 'Terminat'}</small></span></button>`;
-  if (q.trim()) { const g = M.cauta(q, Object.values(T.art), null, recente()); return g.length ? `<div class="card">${g.map((x) => but(x.a)).join('')}</div>` : '<p style="color:var(--mut);padding:0 4px">Nu am găsit nimic.</p>'; }
+  if (q.trim()) { const g = M.cauta(q, Object.values(T.art), null, recente()); return g.length ? `<div class="card">${g.map((x) => but(x.a)).join('')}</div>` : '<p style="color:var(--mut);padding:0 16px">Nu am găsit nimic.</p>'; }
   return T.faze.map((f) => `<section><h2>${f.nume}</h2><div class="card">${f.art.map(but).join('')}</div></section>`).join('');
 };
 function foaie() {

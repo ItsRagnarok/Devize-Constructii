@@ -32,3 +32,7 @@ Minimum, pentru fiecare listă de lucrări: **data de început și data de final
 - Numele din deviz sunt lungi, de aceea fiecare articol primește un nume scurt și cuvinte de șantier după care e găsit („rigips”). Numele întreg rămâne în pagina articolului.
 - În multe instalații articolele diferă doar prin diametru. Acolo fraza trebuie să prindă și mărimea („20 m țeavă de 32”). Prototipul nu face asta încă.
 - Desenul halei are 7 piese. Lucrarea reală are 6 obiective, deci fiecare obiectiv primește desenul lui.
+
+## Aspect, cerut de Emanuel
+
+Fără forme rotunjite: colțuri drepte (cel mult 3 px), liste pe toată lățimea, linii subțiri în loc de carduri și umbre, pătrate care se umplu în loc de inele, meniu drept jos. Pe iPhone-urile noi meniul standard Apple e o pastilă rotunjită, deci aplicația va avea nevoie de meniu propriu în loc de `NativeTabs`.
