@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as c from '../lib/calcule.ts';
-import { citesteGrafic, graficExemplu } from '../lib/grafic.ts';
+import { ceFacem, citesteGrafic, graficExemplu } from '../lib/grafic.ts';
 
 const ap = (a: number, b: number, e = 1e-6) => assert.ok(Math.abs(a - b) <= e, `${a} nu e ${b}`);
 const z = c.nrZi;
@@ -131,4 +131,11 @@ test('găsite la verificare: punct zecimal, zecimale în fișier, ținte mici, a
   assert.equal(c.tinta(g.lucrari[0], z('2027-02-01'), s).peZi, 0.2);
   assert.equal(c.stare(L[0], z('2027-02-01'), { ...s, pornire: { ...s.pornire, stari: { a: 105 } } }).zile, -2); // 25% la 10%: 1,5 zile
   assert.ok(c.greutate({ ...L[0], inceput: '2023-03-01', sfarsit: '2023-12-15' }) > 150);
+});
+
+test('graficul din aplicație: pus prima dată, lăsat dacă e același, schimbat fără să piardă notările', () => {
+  assert.equal(ceFacem([], L), 'pune');
+  assert.equal(ceFacem(L, L.map((l) => ({ ...l }))), null);
+  assert.equal(ceFacem(L, [{ ...L[0], sfarsit: '2027-02-26' }, L[1]]), 'schimba');
+  assert.equal(ceFacem(graficExemplu('2026-12-23').lucrari, L), 'pune'); // exemplul inventat se înlocuiește
 });

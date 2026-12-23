@@ -1,0 +1,20 @@
+appId: ro.polyx.app
+---
+- launchApp
+- extendedWaitUntil: { visible: 'Ce e gata acum?', timeout: 60000 }
+- assertVisible: 'Fundații.*'
+- assertNotVisible: 'Alt grafic'
+- takeScreenshot: 21-pornire
+- scrollUntilVisible: { element: 'Începem', direction: DOWN }
+- tapOn: 'Începem'
+- extendedWaitUntil: { visible: 'Notează ce ai făcut', timeout: 15000 }
+- assertNotVisible: 'Alt grafic'
+- tapOn: 'Învelitoare.*'
+- extendedWaitUntil: { visible: 'Salvează', timeout: 10000 }
+- inputText: '85'
+- tapOn: 'Salvează'
+- extendedWaitUntil: { visible: 'Învelitoare, Corp 1, azi 85.*', timeout: 10000 }
+- stopApp
+- launchApp
+- extendedWaitUntil: { visible: 'Învelitoare, Corp 1, azi 85.*', timeout: 30000 }
+- takeScreenshot: 22-azi

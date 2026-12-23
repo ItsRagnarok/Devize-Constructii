@@ -21,19 +21,23 @@ export function citeste(): Date_ {
   const lucrari = randuri.map(({ pornire, ...l }) => { if (pornire !== null) stari[l.id] = pornire; return l; });
   return {
     nume: cheie('nume'), lucrari, pornire: { zi: cheie('pornire'), stari },
-    notari: db.getAllSync<Notare>('SELECT id, lucrare, zi, valoare FROM notare ORDER BY id'),
+    notari: db.getAllSync<Notare>('SELECT id, lucrare, zi, valoare FROM notare WHERE lucrare IN (SELECT id FROM lucrare) ORDER BY id'),
   };
 }
 
-export function puneGrafic(nume: string, lucrari: Lucrare[], stari: Record<string, number>) {
-  db.withTransactionSync(() => {
-    golesteTot();
-    pune('nume', nume);
-    lucrari.forEach((l, i) =>
-      db.runSync('INSERT INTO lucrare (id, ordine, loc, nume, inceput, sfarsit, um, cantitate, pornire) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-        l.id, i, l.loc, l.nume, l.inceput, l.sfarsit, l.um, l.cantitate, stari[l.id] ?? null));
-  });
-}
+const scrieLucrari = (nume: string, lucrari: Lucrare[], stari: Record<string, number>) => {
+  pune('nume', nume);
+  lucrari.forEach((l, i) =>
+    db.runSync('INSERT INTO lucrare (id, ordine, loc, nume, inceput, sfarsit, um, cantitate, pornire) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      l.id, i, l.loc, l.nume, l.inceput, l.sfarsit, l.um, l.cantitate, stari[l.id] ?? null));
+};
+export const puneGrafic = (nume: string, lucrari: Lucrare[], stari: Record<string, number>) =>
+  db.withTransactionSync(() => { golesteTot(); scrieLucrari(nume, lucrari, stari); });
+/** Grafic nou pentru aceeași lucrare: termenele se schimbă, notările și ce era gata rămân. */
+export const schimbaGrafic = (nume: string, lucrari: Lucrare[]) => {
+  const { stari } = citeste().pornire;
+  db.withTransactionSync(() => { db.execSync('DELETE FROM lucrare;'); scrieLucrari(nume, lucrari, stari); });
+};
 const golesteTot = () => db.execSync('DELETE FROM lucrare; DELETE FROM notare; DELETE FROM stare;');
 export const goleste = () => db.withTransactionSync(golesteTot);
 export const puneZiPornire = (zi: string) => { pune('pornire', zi); };

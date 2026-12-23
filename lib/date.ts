@@ -2,8 +2,18 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 import * as baza from './baza';
 import { nrZi, ziLocala } from './calcule';
+import { ceFacem } from './grafic';
+import { incorporat } from './incorporat';
 
 let acum = baza.citeste();
+if (incorporat) {
+  const ce = ceFacem(acum.lucrari, incorporat.lucrari);
+  if (ce === 'pune') baza.puneGrafic(incorporat.nume, incorporat.lucrari, {});
+  if (ce === 'schimba') baza.schimbaGrafic(incorporat.nume, incorporat.lucrari);
+  if (ce) acum = baza.citeste();
+}
+/** Graficul e deja în aplicație, deci nu se alege și nu se schimbă din telefon. */
+export const areGraficInauntru = !!incorporat;
 const ascultatori = new Set<() => void>();
 const abonare = (f: () => void) => { ascultatori.add(f); return () => { ascultatori.delete(f); }; };
 

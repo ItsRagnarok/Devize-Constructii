@@ -25,6 +25,14 @@ export function citesteGrafic(text: string): Grafic {
   return { nume: String(d.nume ?? '').trim() || 'Lucrarea mea', lucrari };
 }
 
+/** Ce facem cu graficul din aplicație: „pune” de la zero, „schimba” cu notările păstrate sau null dacă e același. */
+export function ceFacem(vechi: Lucrare[], nou: Lucrare[]): 'pune' | 'schimba' | null {
+  const semn = (L: Lucrare[]) => JSON.stringify(L.map((l) => [l.id, l.loc, l.nume, l.inceput, l.sfarsit, l.um, l.cantitate]));
+  if (semn(vechi) === semn(nou)) return null;
+  const id = new Set(nou.map((l) => l.id));
+  return vechi.some((l) => id.has(l.id)) ? 'schimba' : 'pune';
+}
+
 // Exemplu inventat. Săptămâni față de cea de acum: început (luni), sfârșit (vineri), unitate, cantitate, cât e gata.
 const EXEMPLU: [string, string, number, number, string | null, number | null, number][] = [
   ['Corp 1', 'Structură și acoperiș', -22, -12, null, null, 10],

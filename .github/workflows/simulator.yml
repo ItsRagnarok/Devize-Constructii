@@ -1,0 +1,51 @@
+name: Simulator
+
+on:
+  workflow_dispatch:
+  push:
+    paths: ['app/**', 'componente/**', 'lib/**', 'app.json', 'package-lock.json', '.maestro/**', '.github/workflows/simulator.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: simulator-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Aceeași aplicație, pornită într-un iPhone simulat și parcursă automat, cu poze la fiecare ecran.
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: npx expo prebuild -p ios --no-install
+      - run: cd ios && pod install
+      - name: Construiește
+        run: |
+          xcodebuild -workspace ios/PolyX.xcworkspace -scheme PolyX -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build ARCHS=arm64 ONLY_ACTIVE_ARCH=YES > jurnal.txt 2>&1 || { grep -E 'error:|FAILED' jurnal.txt | head -40; tail -60 jurnal.txt; exit 1; }
+      - name: Pornește și parcurge
+        run: |
+          mkdir -p poze
+          ID=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | test("^iPhone"))] | last | .udid')
+          xcrun simctl list devices available | grep "$ID"
+          xcrun simctl boot "$ID" && xcrun simctl bootstatus "$ID" -b
+          xcrun simctl install "$ID" build/Build/Products/Release-iphonesimulator/PolyX.app
+          curl -fsSL https://get.maestro.mobile.dev | bash
+          export PATH="$PATH:$HOME/.maestro/bin" MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_DRIVER_STARTUP_TIMEOUT=180000
+          cd poze && maestro --device "$ID" test --debug-output debug ../.maestro/tur.yaml || E=1
+          # A doua oară, cu un grafic inventat pus în aplicație, cum o primește inginerul.
+          xcrun simctl uninstall "$ID" ro.polyx.app
+          cp ../date-exemplu/grafic.json ../build/Build/Products/Release-iphonesimulator/PolyX.app/grafic.polyx.json
+          xcrun simctl install "$ID" ../build/Build/Products/Release-iphonesimulator/PolyX.app
+          maestro --device "$ID" test --debug-output debug2 ../.maestro/cu-grafic.yaml || E=1
+          xcrun simctl io "$ID" screenshot ultima.png || true
+          cp ~/Library/Logs/DiagnosticReports/PolyX* . 2>/dev/null || true
+          exit ${E:-0}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: poze, path: poze, include-hidden-files: true }

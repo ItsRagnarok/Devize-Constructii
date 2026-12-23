@@ -3,7 +3,7 @@ import { Platform, Pressable, View } from 'react-native';
 import { Buton, Icoana, Masura, Rand, Sectiune, T } from '@/componente/baza';
 import { Pagina } from '@/componente/Pagina';
 import { cat, cuCantitate, dataLunga, dataScurta, facut, inLucru, type Lucrare, numar, nrZi, parte, peZi, procent, stareTotala, tinta, total, verdict } from '@/lib/calcule';
-import { goleste, useAzi, useDate } from '@/lib/date';
+import { areGraficInauntru, goleste, useAzi, useDate } from '@/lib/date';
 import { intreaba } from '@/lib/sistem';
 
 export default function Azi() {
@@ -16,7 +16,7 @@ export default function Azi() {
     return o.peZi ? `trebuie cam ${numar(o.peZi)} ${l.um} pe zi` : `mai sunt ${numar(Math.max(0, total(l) - facut(l, n, d)))} ${l.um}, termen ${dataScurta(nrZi(l.sfarsit))}`;
   };
   const altGrafic = () => intreaba('Începi cu alt grafic?', 'Se șterge tot ce ai notat în telefon.', 'Șterge și începe', goleste);
-  const schimba = (
+  const schimba = areGraficInauntru ? null : (
     <Pressable accessibilityRole="button" hitSlop={10} onPress={altGrafic} style={{ padding: 6 }}>
       <T culoare="plan">Alt grafic</T>
     </Pressable>
@@ -24,7 +24,7 @@ export default function Azi() {
 
   return (
     <Pagina titlu="Azi" actiune={schimba}>
-      <Stack.Screen options={{ headerRight: () => schimba }} />
+      {schimba ? <Stack.Screen options={{ headerRight: () => schimba }} /> : null}
       <View style={{ paddingHorizontal: 20, gap: 18 }}>
         <View>
           <T culoare="slab">{dataLunga(n)}</T>

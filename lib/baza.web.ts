@@ -10,6 +10,7 @@ const scrie = (x: Date_) => { d = x; try { localStorage.setItem(CHEIE, JSON.stri
 
 export const citeste = (): Date_ => d;
 export const puneGrafic = (nume: string, lucrari: Lucrare[], stari: Record<string, number>) => scrie({ ...gol(), nume, lucrari, pornire: { zi: '', stari } });
+export const schimbaGrafic = (nume: string, lucrari: Lucrare[]) => scrie({ ...d, nume, lucrari });
 export const goleste = () => scrie(gol());
 export const puneZiPornire = (zi: string) => scrie({ ...d, pornire: { ...d.pornire, zi } });
 export const puneStare = (id: string, v: number | null) => {

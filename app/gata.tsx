@@ -5,7 +5,7 @@ import { Buton, Icoana, Rand, Sectiune, T } from '@/componente/baza';
 import { useCulori } from '@/componente/culori';
 import { Pagina } from '@/componente/Pagina';
 import { cat, cuCantitate, type Lucrare, numar, nrZi, total } from '@/lib/calcule';
-import { puneStare, puneZiPornire, useAzi, useDate } from '@/lib/date';
+import { areGraficInauntru, puneStare, puneZiPornire, useAzi, useDate } from '@/lib/date';
 
 /** O singură dată, la început: ce era deja făcut. Fără asta, totul ar părea întârziat. */
 export default function Gata() {
@@ -34,7 +34,7 @@ export default function Gata() {
 
   return (
     <Pagina>
-      {areInapoi ? null : (
+      {areInapoi || areGraficInauntru ? null : (
         <Stack.Screen options={{ headerLeft: () => (
           <Pressable accessibilityRole="button" hitSlop={10} onPress={() => router.replace('/inceput')} style={{ paddingHorizontal: 12, paddingVertical: 6 }}><T culoare="plan">Alt grafic</T></Pressable>
         ) }} />
