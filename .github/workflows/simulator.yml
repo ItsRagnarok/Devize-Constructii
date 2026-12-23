@@ -15,8 +15,12 @@ concurrency:
 jobs:
   # Aceeași aplicație, pornită într-un iPhone simulat și parcursă automat, cu poze la fiecare ecran.
   simulator:
-    runs-on: macos-26
-    timeout-minutes: 60
+    # Mac-urile gratuite lipsesc des. Încercăm pe ambele feluri, care se eliberează primul.
+    strategy:
+      fail-fast: false
+      matrix: { mac: [macos-26, macos-26-intel] }
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -27,7 +31,7 @@ jobs:
       - name: Construiește
         run: |
           xcodebuild -workspace ios/PolyX.xcworkspace -scheme PolyX -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath build ARCHS=arm64 ONLY_ACTIVE_ARCH=YES > jurnal.txt 2>&1 || { grep -E 'error:|FAILED' jurnal.txt | head -40; tail -60 jurnal.txt; exit 1; }
+            -derivedDataPath build ARCHS=$(uname -m) ONLY_ACTIVE_ARCH=YES > jurnal.txt 2>&1 || { grep -E 'error:|FAILED' jurnal.txt | head -40; tail -60 jurnal.txt; exit 1; }
       - name: Pornește și parcurge
         run: |
           mkdir -p poze
@@ -48,4 +52,4 @@ jobs:
           exit ${E:-0}
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: poze, path: poze, include-hidden-files: true }
+        with: { name: 'poze-${{ matrix.mac }}', path: poze, include-hidden-files: true }
