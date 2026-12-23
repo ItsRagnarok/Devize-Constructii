@@ -1,0 +1,30 @@
+{
+  "nume": "Hala nouă",
+  "lunaExemplu": "2026-12",
+  "faze": [
+    { "id": "fundatie", "nume": "Fundație", "inceput": "2026-11-01", "final": "2026-11-25", "articole": [
+      { "id": "sapatura", "nume": "Săpătură", "um": "m³", "cantitate": 260, "pret": 40, "executatInitial": 260, "executatLunaCurentaInitial": 0 },
+      { "id": "beton", "nume": "Beton", "um": "m³", "cantitate": 125, "pret": 586, "executatInitial": 125, "executatLunaCurentaInitial": 0 },
+      { "id": "armatura", "nume": "Armătură", "um": "kg", "cantitate": 4600, "pret": 6.6, "executatInitial": 4600, "executatLunaCurentaInitial": 0 }
+    ] },
+    { "id": "structura", "nume": "Structură", "inceput": "2026-11-18", "final": "2026-12-15", "articole": [
+      { "id": "stalpi", "nume": "Stâlpi", "um": "buc", "cantitate": 10, "pret": 10098, "executatInitial": 10, "executatLunaCurentaInitial": 4 },
+      { "id": "grinzi", "nume": "Grinzi", "um": "buc", "cantitate": 5, "pret": 32288, "executatInitial": 5, "executatLunaCurentaInitial": 5 }
+    ] },
+    { "id": "arhitectura", "nume": "Arhitectură", "inceput": "2026-12-10", "final": "2027-01-15", "articole": [
+      { "id": "pereti", "nume": "Pereți gips-carton", "um": "m²", "cantitate": 420, "pret": 238, "executatInitial": 168, "executatLunaCurentaInitial": 168 },
+      { "id": "tavane", "nume": "Tavane", "um": "m²", "cantitate": 300, "pret": 180, "executatInitial": 45, "executatLunaCurentaInitial": 45 },
+      { "id": "vopsitorie", "nume": "Vopsitorie", "um": "m²", "cantitate": 1200, "pret": 28, "executatInitial": 0, "executatLunaCurentaInitial": 0 }
+    ] },
+    { "id": "sanitare", "nume": "Instalații sanitare", "inceput": "2026-12-15", "final": "2027-01-20", "articole": [
+      { "id": "teava", "nume": "Țeavă apă", "um": "m", "cantitate": 180, "pret": 146, "executatInitial": 72, "executatLunaCurentaInitial": 72 },
+      { "id": "canalizare", "nume": "Canalizare", "um": "m", "cantitate": 90, "pret": 95, "executatInitial": 40, "executatLunaCurentaInitial": 40 },
+      { "id": "obiecte", "nume": "Obiecte sanitare", "um": "buc", "cantitate": 14, "pret": 1200, "executatInitial": 0, "executatLunaCurentaInitial": 0 }
+    ] },
+    { "id": "electrice", "nume": "Instalații electrice", "inceput": "2027-01-05", "final": "2027-01-31", "articole": [
+      { "id": "cabluri", "nume": "Cabluri", "um": "m", "cantitate": 2400, "pret": 18, "executatInitial": 0, "executatLunaCurentaInitial": 0 },
+      { "id": "tablouri", "nume": "Tablouri", "um": "buc", "cantitate": 3, "pret": 8500, "executatInitial": 0, "executatLunaCurentaInitial": 0 },
+      { "id": "prize", "nume": "Prize", "um": "buc", "cantitate": 64, "pret": 85, "executatInitial": 0, "executatLunaCurentaInitial": 0 }
+    ] }
+  ]
+}

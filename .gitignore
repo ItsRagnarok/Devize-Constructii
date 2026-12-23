@@ -1,0 +1,7 @@
+date-reale/
+node_modules/
+.expo/
+dist/
+.env*
+.DS_Store
+*.numbers
