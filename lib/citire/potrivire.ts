@@ -12,22 +12,22 @@ export type Potrivire = {
 
 /** Ce se construiește. Două documente cu feluri diferite nu sunt ale aceleiași lucrări, chiar dacă au același beneficiar. */
 const FELURI: [fel: string, nume: string, r: RegExp][] = [
-  ['gradinita', 'grădiniță', /^(gradini?t|cresa|cresei)/], ['scoala', 'școală', /^(scoal|scolii|scolar|gimn|liceu|colegi|invataman|universit|campus)/],
+  ['gradinita', 'grădiniță', /^(gradini?t|gradi$|cresa|cresei)/], ['scoala', 'școală', /^(scoal|scolii|gimn|liceu|colegi|invataman|universit|campus)/],
   ['medical', 'clădire medicală', /^(spital|sanatoriu|clinic|policlinic|dispensar|medical|ambulator|maternitat|stomatolog|chirurg)/],
-  ['cult', 'biserică', /^(biseric|lacas|manastir|catedral|capel|parohi|ortodox)/], ['comercial', 'spațiu comercial', /^(comercial|magazin|supermarket|hipermarket|market|mall|galeri|showroom|retail|shopping|outlet|center$)/],
+  ['cult', 'biserică', /^(biseric|lacas|manastir|catedral|capel|ortodox)/], ['parohie', 'casă parohială', /^parohi/], ['comercial', 'spațiu comercial', /^(comercial|magazin|supermarket|hipermarket|market|mall|galeri|showroom|retail|shopping|outlet|center$)/],
   ['cazare', 'cazare', /^(hotel|pensiun|motel|turisti|hostel|cazare)/], ['restaurant', 'restaurant', /^(restaurant|cantin|cafene|bistro|pizzeri)/], ['locuinta', 'casă', /^(casa|casei|case|vila|vilei|vile|caban|duplex|rezidentia)$|^locuint[ae]i?$/],
-  ['bloc', 'bloc', /^(bloc|blocul|blocului|blocuri|bl|apartament\w*)$/], ['hala', 'hală', /^(hala|halei|hale|fabric|productie|atelier|uzina)/], ['depozit', 'depozit', /^(depozit|logisti|magazie)/],
+  ['bloc', 'bloc', /^(bloc|blocul|blocului|blocuri|bl|apartament\w*|colectiv\w*|residence)$/], ['hala', 'hală', /^(hala|halei|hale|fabric|productie|atelier|uzina)/], ['depozit', 'depozit', /^(depozit|logisti|magazie)/],
   ['agricol', 'fermă', /^(siloz|agricol|cereal|ferma|fermei|grajd|zootehni|pui$|sera$|sere$)/], ['drum', 'drum', /^(drum|drumul|drumului|drumuri|strazi|strazilor|asfalt|autostrad|centur[ae]$|dc|dj|dn)/], ['pod', 'pod', /^(pod|podul|podului|viaduct|pasaj)$/],
-  ['canal', 'canalizare', /^(canaliz|uzate|canal$)/], ['apa', 'alimentare cu apă', /^(aductiun)/], ['epurare', 'stație de epurare', /^(epurar)/], ['sport', 'sală de sport', /^(sport|stadion|teren$|tribun)/],
+  ['canal', 'canalizare', /^(canaliz|uzate|canal$)/], ['apa', 'alimentare cu apă', /^(aductiun|apa$|apei$)/], ['gaze', 'rețea de gaze', /^(gaz|gaze|gazelor)$/], ['epurare', 'stație de epurare', /^(epurar)/], ['sport', 'sală de sport', /^(sport|fizica|stadion|teren$|tribun)/],
   ['bazin', 'bazin de înot', /^(bazin|piscin|inot|aquapark)/], ['cultura', 'cămin cultural', /^(cultural|teatr|muzeu|biblioteca|bibliotecii|cinema)/], ['piata', 'piață', /^(piata|pietei|agroaliment)/], ['parcare', 'parcare', /^(parking)/],
   ['birouri', 'birouri', /^(birou|sediu)/], ['energie', 'energie', /^(fotovolt|eolian|hidrocentral)/], ['benzinarie', 'benzinărie', /^(benzin|carburant)/],
 ];
 /** Drumuri, rețele și birouri are aproape orice șantier, deci contează doar din titlu. */
-const PE_LANGA = new Set(['drum', 'pod', 'canal', 'apa', 'epurare', 'parcare', 'birouri', 'piata', 'energie', 'restaurant']);
+const PE_LANGA = new Set(['drum', 'pod', 'canal', 'apa', 'gaze', 'epurare', 'parcare', 'birouri', 'piata', 'energie', 'restaurant']);
 const felul = (c: string) => FELURI.find(([, , r]) => r.test(c));
 
 /** Cuvinte care apar în titlul oricărui șantier, deci nu dovedesc nimic. */
-const OBISNUIT = /^(construi|constructi|extind|amenaj|infiint|desfiint|demol|reabilit|moderniz|consolid|restaur|anvelop|renov|repar|refac|recompart|supraetaj|schimb|destinati|cladir|imobil|ansambl|complex|obiectiv|investi|proiect|project|grafic|gantt|executi|lucrar|masterplan|program|plan|general|centraliz|lista|liste|cantitat|deviz|oferta|contract|etapa|etape|faza|partial|total|santier|organiz|functiun|dotar|aferent|circulat|auto|pieton|parcaj|parcar|parc$|zona|zone|verzi|spati|racord|bransam|utilit|urban|platf|retel|retea|exteri|interi|imprejm|acces|porti|alte|anex|sistem|instal|arhit|structur|reziste|finis|capacit|produ|finite|materi|romania|judet|strad|comun|sat|satul|satului|oras|municip|local|numar|regim|inalt|parter|etaj|subsol|demisol|mansard|corp|obiect|scara|scari|tronson|tronsoan|sector|unitat|noua?$|noi$|exist|propus|centru|centrul|industri|public|social|privat|benefici|ofertant|antrepren|proiectant|punct|lucru|pentru|prin|dupa|sau|cele|care|din$|sub$|peste|intre|fost|versiun|varianta|revizi|rev$|final|actualiz|docum|fisier|model|sheet|foaie|copie|ianuarie|februarie|martie|aprilie|iunie|iulie|august|septembrie|octombrie|noiembrie|decembrie|family|center|park|business|residenc|menajer|pluvial|grup$|grupe|sala|sali|clase|clasa|vestiar|tehnolog|tehnic|energetic|performant|crester|termic|termo|electr|sanitar|curte|incint|principal|secundar|teras|infrastr|suprastr|inchider|mixt|colectiv|inaltat|turn$|mare$|mici?$|mic$|gospodar|stati|camin|cabina|copertin|locuri|mobil|semnal|utilaj|echip|diverse|rest$|fatad|acoper|fund|strip|fitout|fit$|out$|lemn|metal|beton|prefab|zidar|sectie|sectia|sectii|pavilion|asigur|eficien|incalzi|unei|unui|bucati|buc$|gospodaresc|srl$|orizontal|vertical|constr$|mont$|loc$|ape$|apa$|apel|alim|gaze|usoar|greu|inferi|superi|nivel|spre|catre|gradinit|program|prelungit|joaca|self|service|pregatit|premerg|boxe|capete|lapte|adapost|animale)/;
+const OBISNUIT = /^(construi|constructi|extind|amenaj|infiint|desfiint|demol|reabilit|moderniz|consolid|restaur|anvelop|renov|repar|refac|recompart|supraetaj|schimb|destinati|cladir|imobil|ansambl|complex|obiectiv|investi|proiect|project|grafic|gantt|executi|lucrar|masterplan|program|plan|general|centraliz|lista|liste|cantitat|deviz|oferta|contract|etapa|etape|faza|partial|total|santier|organiz|functiun|dotar|aferent|circulat|auto|pieton|parcaj|parcar|parc$|zona|zone|verzi|spati|racord|bransam|utilit|urban|platf|retel|retea|exteri|interi|imprejm|acces|porti|alte|anex|sistem|instal|arhit|structur|reziste|finis|capacit|produ|finite|materi|romania|judet|strad|comun|sat|satul|satului|oras|municip|local|numar|regim|inalt|parter|etaj|subsol|demisol|mansard|corp|obiect|scara|scari|tronson|tronsoan|sector|unitat|noua?$|noi$|exist|propus|centru|centrul|industri|public|social|privat|benefici|ofertant|antrepren|proiectant|punct|lucru|pentru|prin|dupa|sau|cele|care|din$|sub$|peste|intre|fost|versiun|varianta|revizi|rev$|final|actualiz|docum|fisier|model|sheet|foaie|copie|ianuarie|februarie|martie|aprilie|iunie|iulie|august|septembrie|octombrie|noiembrie|decembrie|family|center|park|business|residenc|menajer|pluvial|grup$|grupe|sala|sali|clase|clasa|vestiar|tehnolog|tehnic|energetic|performant|crester|termic|termo|electr|sanitar|curte|incint|principal|secundar|teras|infrastr|suprastr|inchider|mixt|colectiv|inaltat|turn$|mare$|mici?$|mic$|gospodar|stati|camin|cabina|copertin|locuri|mobil|semnal|utilaj|echip|diverse|rest$|fatad|acoper|fund|strip|fitout|fit$|out$|lemn|metal|beton|prefab|zidar|sectie|sectia|sectii|pavilion|asigur|eficien|incalzi|unei|unui|bucati|buc$|gospodaresc|srl$|orizontal|vertical|constr$|inst$|bransare|mont$|loc$|ape$|apa$|apel|alim|gaze|usoar|greu|inferi|superi|nivel|spre|catre|gradinit|program|prelungit|joaca|self|service|pregatit|premerg|boxe|capete|lapte|adapost|animale)/;
 /** Singure nu spun care e localitatea. */
 const SLAB = /^(jos|sus|deal|dealul|vale|valea|lunca|noi|nou|noua|veche|vechi|mare|mica|sfant|sfanta|sfintii|poiana|baia|satu|lung|lunga)$/;
 
@@ -91,6 +91,9 @@ export function sePotrivesc(g: DocGrafic, b: Pick<DocBani, 'titlu' | 'liste'>): 
   const feluri = (...t: string[]) => { for (const [i, x] of t.entries()) { const f = new Map<string, string>(); for (const c of cuvinte(x)) { const y = felul(c); if (y && !(i && PE_LANGA.has(y[0]))) f.set(y[0], y[1]); } if (f.size) return f; } return new Map<string, string>(); };
   const randuri = g.randuri.map((r) => r.nume).join(' ');
   const fG = feluri(textG, grupe.join(' '), randuri), fB = feluri(b.titlu, liste.join(' ')), toateG = feluri([textG, ...grupe].join(' ')), toateB = feluri(textB);
+  const sigur = feluri(textG).size > 0 && feluri(textB).size > 0;
+  // „Casă” și „bloc” se scriu unul în locul altuia: „imobil de locuințe”.
+  for (const [x, y] of [[toateG, toateB], [toateB, toateG]]) if (x.has('locuinta') && y.has('bloc')) x.set('bloc', 'bloc');
   const acelasiFel = comune(fG.keys(), toateB).length > 0 || comune(fB.keys(), toateG).length > 0, altFel = fG.size > 0 && fB.size > 0 && !acelasiFel;
 
   // 3. corpurile
@@ -104,7 +107,7 @@ export function sePotrivesc(g: DocGrafic, b: Pick<DocBani, 'titlu' | 'liste'>): 
   const acelasiNume = tari.length > 0 || slabe.length > 1;
   if (acelasiNume || nrLaFel.length) {
     // Același beneficiar sau aceeași localitate, dar altă lucrare.
-    if (altFel) return nrLaFel.length ? nesigur : nu;
+    if (altFel) return nrLaFel.length || !sigur ? nesigur : nu;
     if (altCorp || (inPlusG.length && inPlusB.length && !nrLaFel.length)) return nesigur;
     const x = [...nrLaFel, ...tari, ...slabe].map(mareTot);
     return da(`În amândouă ${x.length > 1 ? 'apar' : 'apare'} ${insir(x)}.`);
