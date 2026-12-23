@@ -115,7 +115,7 @@ export const facut = (l: Masurat, n: number, s: Stadiu, fara?: number) => rotund
  */
 export function parte(l: Masurat, n: number, s: Stadiu): number {
   const A = articolePe(s, l.id);
-  if (!A.length) return Math.min(1, Math.max(0, facut(l, n, s) / total(l)));
+  if (!A.length) return parteSimpla(l, n, s);
   let m = memoParti.get(s);
   if (!m) memoParti.set(s, (m = new Map()));
   let r = m.get(l.id);
@@ -123,12 +123,16 @@ export function parte(l: Masurat, n: number, s: Stadiu): number {
     const cuPret = A.filter((a) => a.valoare > 0), media = cuPret.length ? cuPret.reduce((t, a) => t + a.valoare, 0) / cuPret.length : 1;
     r = { fix: 0, vii: [] };
     const g = A.reduce((t, a) => t + (a.valoare || media), 0);
-    for (const a of A) { const w = (a.valoare || media) / g; if (notariPe(s, a.id).length) r.vii.push([a, w]); else r.fix += w * parteArticol(a, n, s); }
+    for (const a of A) { const w = (a.valoare || media) / g; if (notariPe(s, a.id).length) r.vii.push([a, w]); else r.fix += w * parteSimpla(a, n, s); }
     m.set(l.id, r);
   }
-  return r.vii.reduce((t, [a, w]) => t + w * parteArticol(a, n, s), r.fix);
+  return r.vii.reduce((t, [a, w]) => t + w * parteSimpla(a, n, s), r.fix);
 }
-const parteArticol = (a: Articol, n: number, s: Stadiu) => Math.min(1, Math.max(0, facut(a, n, s) / total(a)));
+/** E gata când cantitatea scrisă pe ecran, cu două zecimale, a ajuns la cea din document. */
+function parteSimpla(l: Masurat, n: number, s: Stadiu): number {
+  const q = brut(l, n, s), t = total(l);
+  return rotund(t) > 0 && rotund(q) >= rotund(t) ? 1 : Math.min(1, Math.max(0, q / t));
+}
 /** Articolele fără notări nu se mai schimbă de la o zi la alta, deci se adună o singură dată. */
 const memoParti = new WeakMap<Stadiu, Map<string, { fix: number; vii: [Articol, number][] }>>();
 

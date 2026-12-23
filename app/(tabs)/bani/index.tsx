@@ -56,7 +56,7 @@ export default function Bani() {
             style={({ pressed }) => ({ paddingHorizontal: 20, paddingVertical: 12, gap: 8, backgroundColor: pressed ? c.camp : c.fundal })}>
             <T fel="tare">{lista}</T>
             <Bara parte={x.total ? x.facut / x.total : 0} culoare="bine" inalt={6} />
-            <T fel="mic" culoare="slab">{`${inLei(x.facut)} din ${numar(x.total, 0)}`}</T>
+            <T fel="mic" culoare="slab">{x.total ? `${inLei(x.facut)} din ${numar(x.total, 0)}` : 'fără prețuri'}</T>
           </Pressable>
         );
       })}

@@ -19,7 +19,7 @@ export default function Lista() {
       {toate.length > 12 ? <Cauta text={caut} onText={setCaut} /> : null}
       {L.slice(0, MULTE).map((a, i) => (
         <Rand key={a.id} titlu={a.nume} ultim={i === Math.min(L.length, MULTE) - 1} onPress={() => router.push({ pathname: '/bani/[id]', params: { id: a.id } })}
-          sub={`${numar(facut(a, n, d))} din ${numar(total(a))} ${a.um ?? ''} · ${inLei(lei(a, n, d))} din ${numar(a.valoare, 0)}`}
+          sub={`${numar(facut(a, n, d))} din ${numar(total(a))} ${a.um ?? ''}${a.valoare ? ` · ${inLei(lei(a, n, d))} din ${numar(a.valoare, 0)}` : ', fără preț'}`}
           dreapta={<Icoana nume="chevron.right" web="chevron_right" marime={16} />} />
       ))}
       {L.length > MULTE ? <T culoare="slab" style={{ padding: 20 }}>{`Mai sunt ${L.length - MULTE}. Caută ca să le găsești.`}</T> : null}

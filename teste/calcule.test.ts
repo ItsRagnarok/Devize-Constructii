@@ -162,3 +162,9 @@ test('banii: pornesc de la ce scrie în document, cresc cu notările, pot trece 
   assert.equal(c.inLei(1234567.4), '1.234.567 lei');
   assert.equal(c.lei({ ...A[2], executat: 70 }, 0, s), 70); // executat fără preț: rămâne cât scrie în document
 });
+
+test('cantitatea cu multe zecimale ajunge la 100%', () => {
+  const a = { id: 'x', um: 'm²', cantitate: 1240.5249 }, s = { pornire: { zi: '2027-02-01', stari: { x: 1000 } }, notari: [n(1, 'x', '2027-02-02', 240.52)] };
+  assert.equal(c.parte(a, z('2027-02-02'), s), 1);
+  ap(c.parte({ ...a, cantitate: 0.004 }, 0, { ...s, pornire: { zi: '', stari: { x: 0.001 } } }), 0.25);
+});
