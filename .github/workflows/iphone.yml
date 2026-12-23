@@ -14,9 +14,13 @@ concurrency:
 
 jobs:
   # Fișierul de instalat. Nesemnat: Sideloadly îl semnează cu contul celui care îl instalează.
+  # Pe două feluri de Mac, fiindcă GitHub nu are mereu unul liber. Ajunge să reușească unul.
   ipa:
-    runs-on: macos-26
-    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: { mac: [macos-26, macos-26-intel] }
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -34,7 +38,7 @@ jobs:
           test -s ipa/Payload/PolyX.app/main.jsbundle
           cd ipa && zip -qry ../PolyX.ipa Payload && ls -lh ../PolyX.ipa
       - uses: actions/upload-artifact@v4
-        with: { name: PolyX-ipa, path: PolyX.ipa, if-no-files-found: error }
+        with: { name: 'PolyX-ipa-${{ matrix.mac }}', path: PolyX.ipa, if-no-files-found: error }
 
   # Aceeași aplicație, pornită într-un iPhone simulat și parcursă automat, cu poze la fiecare ecran.
   simulator:

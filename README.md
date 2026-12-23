@@ -12,7 +12,7 @@ Aplicație iPhone pentru inginerul de șantier. Compară ce cere graficul de exe
 npm ci
 ```
 
-Pe iPhone: fila Actions, „iPhone”, ultima rulare, `PolyX-ipa`. Fișierul nu e semnat, se instalează cu Sideloadly. `.maestro/tur.yaml` parcurge aplicația într-un iPhone simulat și face poze.
+Pe iPhone: fila Actions, „iPhone”, ultima rulare, `PolyX-ipa-…`. Fișierul nu e semnat, se instalează cu Sideloadly. `.maestro/tur.yaml` parcurge aplicația într-un iPhone simulat și face poze.
 
 Pentru lucru:
 
