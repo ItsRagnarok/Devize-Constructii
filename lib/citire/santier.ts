@@ -7,9 +7,7 @@ import type { DocBani, DocGrafic } from './tipuri.ts';
 /** Articolele nu se pot confunda cu lucrările din grafic, chiar dacă au același număr. */
 const cod = (id: string) => `b:${id}`;
 
-/** Rândurile goale din Project sunt doar spațiu între lucrări. */
-const faraGoale = (g: DocGrafic): DocGrafic => ({ ...g, randuri: g.randuri.filter((r) => r.grup || (r.nume.trim() && r.nume !== 'Fără nume')) });
-export const cateLucrari = (g: DocGrafic) => lucrariDinGrafic(faraGoale(g)).length;
+export const cateLucrari = (g: DocGrafic) => lucrariDinGrafic(g).length;
 
 /** Numele șantierului: titlul mare din grafic, dacă titlul fișierului spune doar că e un grafic. */
 export function numeSantier(g: DocGrafic): string {
@@ -17,8 +15,7 @@ export function numeSantier(g: DocGrafic): string {
   return (!g.titlu || /grafic|masterplan|program|project|proiect\d/i.test(g.titlu)) && sus.length === 1 ? sus[0].nume : g.titlu;
 }
 
-export function facSantier(nume: string, document: DocGrafic, bani: DocBani | null): SantierNou {
-  const grafic = faraGoale(document);
+export function facSantier(nume: string, grafic: DocGrafic, bani: DocBani | null): SantierNou {
   const lucrari = lucrariDinGrafic(grafic), stari = gataDinGrafic(grafic), exista = new Set(lucrari.map((l) => l.id));
   return { nume, lucrari, stari: { ...Object.fromEntries(Object.entries(stari).filter(([k]) => exista.has(k))), ...stariBani(bani) }, articole: articoleDin(bani, bani ? leagaBani(grafic.randuri, bani.articole, bani.liste) : {}, exista) };
 }

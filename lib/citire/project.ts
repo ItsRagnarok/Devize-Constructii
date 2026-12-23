@@ -1,4 +1,3 @@
-import { CFB } from 'xlsx';
 import { nrZi, textZi } from '../calcule.ts';
 import type { DocGrafic, RandGrafic } from './tipuri.ts';
 
@@ -164,22 +163,70 @@ function marimeTabel2(meta: Uint8Array, randuri: number): number {
   return M.find((m) => d / m === randuri) ?? M.filter((m) => n * m <= d).sort((a, b) => b - a)[0] ?? 92;
 }
 
+/**
+ * Un .mpp e un mic disc: sectoare legate în lanț și un arbore de dosare. Cititorul din xlsx (CFB) se blochează
+ * pentru totdeauna când un lanț stricat se închide în cerc, așa că aici fiecare drum are un capăt.
+ */
+function disc(b: Uint8Array) {
+  const S = 1 << u16(b, 30), MINI = 64;
+  if (S !== 512 && S !== 4096) throw new Error(STRICAT);
+  const la = (s: number) => (s + 1) * S;
+  const fat = Array.from({ length: 109 }, (_, i) => i32(b, 76 + i * 4));
+  for (let d = i32(b, 68); d >= 0 && la(d) + S <= b.length && fat.length < b.length / S + 109; d = i32(b, la(d) + S - 4))
+    for (let i = 0; i < S - 4; i += 4) fat.push(i32(b, la(d) + i));
+  const urm = (s: number) => {
+    const f = fat[Math.floor((s * 4) / S)] ?? -1, i = la(f) + ((s * 4) % S);
+    if (f < 0 || i + 4 > b.length) throw new Error(STRICAT);
+    return i32(b, i);
+  };
+  /** n octeți din lanțul care începe la s. null dacă lanțul se rupe: fișier descărcat pe jumătate. */
+  const lant = (s: number, n: number, din = b, unde = la, pas = S, apoi = urm): Uint8Array | null => {
+    if (n < 0 || n > din.length) return null;
+    const r = new Uint8Array(n);
+    for (let i = 0; i < n; i += pas, s = apoi(s)) {
+      const a = unde(s), m = Math.min(pas, n - i);
+      if (s < 0 || a + m > din.length) return null;
+      r.set(din.subarray(a, a + m), i);
+    }
+    return r;
+  };
+  const intrari: number[] = [];
+  for (let s = i32(b, 48); s >= 0; s = urm(s)) {
+    if (la(s) + S > b.length || intrari.length * 128 > b.length) throw new Error(STRICAT);
+    for (let i = 0; i < S; i += 128) intrari.push(la(s) + i);
+  }
+  if (!intrari.length) throw new Error(STRICAT);
+  const locuri = new Map<string, number>(), vazut = new Set<number>(), deVazut: [number, string][] = [[i32(b, intrari[0] + 76), '']];
+  for (let x; (x = deVazut.pop()); ) {
+    const e = intrari[x[0]];
+    if (e === undefined || vazut.has(e)) continue;
+    vazut.add(e);
+    const nume = x[1] + utf16(b.subarray(e, e + 64), 0) + (b[e + 66] === 2 ? '' : '/');
+    locuri.set(nume, e);
+    deVazut.push([i32(b, e + 68), x[1]], [i32(b, e + 72), x[1]], [i32(b, e + 76), nume]);
+  }
+  const mic = lant(i32(b, intrari[0] + 116), i32(b, intrari[0] + 120)), micFat = lant(i32(b, 60), i32(b, 64) * S);
+  return {
+    are: (d: string) => [...locuri.keys()].some((k) => k.startsWith(d)),
+    citeste: (cale: string): Uint8Array | null => {
+      const e = locuri.get(cale);
+      if (e === undefined) return null;
+      const s = i32(b, e + 116), n = i32(b, e + 120);
+      if (n >= 4096) return lant(s, n);
+      return n && mic && micFat ? lant(s, n, mic, (x) => x * MINI, MINI, (x) => (x * 4 + 4 > micFat.length ? -1 : i32(micFat, x * 4))) : n ? null : new Uint8Array(0);
+    },
+  };
+}
+
 function citesteMpp(octeti: Uint8Array): DocGrafic {
-  const f = new Map<string, Uint8Array>();
-  const c = CFB.read(octeti, { type: 'array' });
-  c.FullPaths.forEach((cale: string, i: number) => {
-    const x = c.FileIndex[i].content;
-    if (x && x.length < c.FileIndex[i].size) return; // fișier descărcat pe jumătate
-    f.set(cale.replace(/^[^/]*\//, ''), x instanceof Uint8Array ? x : Uint8Array.from(x ?? []));
-  });
-  const are = (d: string) => [...f.keys()].some((k) => k.startsWith(d));
+  const { are, citeste: fisier } = disc(octeti);
   if (are('EncryptedPackage') || are('\u0006DataSpaces')) throw new Error(PAROLA);
-  const v14 = are('   114/'), app = f.get('\u0001CompObj') ?? new Uint8Array(0);
+  const v14 = are('   114/'), app = fisier('\u0001CompObj') ?? new Uint8Array(0);
   let aplicatie = '';
   for (let i = 32; i < 32 + i32(app, 28) && app[i]; i++) aplicatie += String.fromCharCode(app[i]);
   if (!v14 && !are('   112/')) throw new Error(/Project/.test(aplicatie) || are('   19/') || are('   1/') || are('Props') ? VECHI : STRAIN);
   const flux = (cale: string) => {
-    const x = f.get(cale);
+    const x = fisier(cale);
     if (!x) throw new Error(STRICAT);
     return x;
   };

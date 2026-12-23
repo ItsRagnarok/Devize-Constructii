@@ -93,6 +93,30 @@ test('.mpp: sare rândurile goale, șterse, inactive și din alte proiecte', () 
   for (const versiune of [14, 16]) assert.deepEqual(citesteProject(mpp(R, { versiune })).randuri, ASTEPTAT);
 });
 
+test('rândurile lăsate goale ca spațiu nu sunt lucrări, chiar dacă Project le-a pus date', () => {
+  const gol = { nivel: 2, start: '2029-12-03 08:00', finish: '2029-12-03 17:00' };
+  const R: Rand[] = [CASA[0], { ...CASA[1], nr: 1 }, { uid: 40, nr: 2, ...gol }, { ...CASA[2], nr: 3 }, { ...CASA[3], nr: 4 }, { uid: 41, nr: 5, ...gol }, { ...CASA[4], nr: 6 }, { uid: 42, nr: 7, ...gol }];
+  // Recepția are sub ea doar un rând gol, deci rămâne lucrare, nu titlu.
+  assert.deepEqual(citesteProject(mpp(R)).randuri, ASTEPTAT);
+  // Fără nume, dar cu lucrări sub el: rămâne, altfel lucrările ar atârna de altcineva.
+  const x = citesteProject(mpp([CASA[0], { ...CASA[1], nume: undefined }, CASA[2]])).randuri;
+  assert.deepEqual(x.map((r) => [r.nume, r.grup]), [['Fără nume', true], ['Săpătură șanț', false]]);
+});
+
+test('un fișier stricat nu blochează telefonul', () => {
+  const bun = mpp(CASA), fat = 512 + 512 * (bun[76] | (bun[77] << 8));
+  for (let i = 0; i < 128; i++) { // fiecare sector, pe rând, trimite la el însuși
+    const b = bun.slice();
+    b.set(n32(i), fat + 4 * i);
+    try { citesteProject(b); } catch (e) { assert.match((e as Error).message, /^(Graficul|Acesta) /); }
+  }
+  for (const s of ['<!--', '<a', '<a b="', '<![CDATA[', '<?']) {
+    const t = Date.now();
+    assert.throws(() => citesteProject(xml('<Project>' + s.repeat(40000))), /pare stricat/);
+    assert.ok(Date.now() - t < 1000, s);
+  }
+});
+
 test('.mpp: ordinea vine din cheia ascunsă, nu din numărul rândului', () => {
   assert.deepEqual(nume(mpp([CASA[0], { ...CASA[4], nr: 1, ordine: 90 }, { ...CASA[2], nr: 2, ordine: 20 }])), ['Săpătură șanț', 'Recepție']);
 });
@@ -154,6 +178,9 @@ test('ce nu e grafic primește un mesaj pe înțeles', () => {
   const vechi = CFB.utils.cfb_new();
   CFB.utils.cfb_add(vechi, '/   19/Props', new Uint8Array(8));
   zice(new Uint8Array(CFB.write(vechi, { type: 'array' })), /Salvare ca/);
+  const p95 = CFB.utils.cfb_new(), app = 'Microsoft Project 4.0\0';
+  CFB.utils.cfb_add(p95, '/\u0001CompObj', lipite(new Uint8Array(28), n32(app.length), oct(...[...app].map((x) => x.charCodeAt(0)))));
+  zice(new Uint8Array(CFB.write(p95, { type: 'array' })), /Salvare ca/);
   const xls = CFB.utils.cfb_new();
   CFB.utils.cfb_add(xls, '/Workbook', new Uint8Array(8));
   zice(new Uint8Array(CFB.write(xls, { type: 'array' })), /nu e un grafic Microsoft Project/);

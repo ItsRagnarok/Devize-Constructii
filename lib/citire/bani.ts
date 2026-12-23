@@ -11,6 +11,7 @@ type Art = ArticolBani & { grup: string; ctr: number; oferta: number; cheie: str
 const MAX_RAND = 20000, MAX_COL = 500;
 const NU_POT = 'Nu pot citi fișierul acesta. Alege documentul cu banii, făcut în Excel sau Numbers.';
 const GOL = 'Nu am găsit articole cu cantități în fișierul acesta. Alege documentul cu lucrări, cantități și prețuri.';
+const NECALCULAT = 'Documentul are formule necalculate. Deschide-l în Excel, salvează-l și alege-l din nou.';
 const PAROLA = 'Documentul are parolă. Scoate parola și alege-l din nou.';
 
 // ---------- text și numere
@@ -72,11 +73,30 @@ function faraGoale(c: ArrayLike<number>): Uint8Array {
   return o.subarray(0, j);
 }
 
+/** Câte formule au rezultatul salvat și câte nu. Fișierele scrise de alte programe pot avea doar formula. */
+function formule(c: ArrayLike<number>): [number, number] {
+  let cu = 0, fara = 0;
+  for (let i = 0; i + 8 < c.length; i++) {
+    if (c[i] !== 60 || c[i + 1] !== 47 || c[i + 2] !== 102 || c[i + 3] !== 62) continue; // </f>
+    let s = '', k = i;
+    for (let j = i + 4; j < i + 20 && j < c.length; j++) s += String.fromCharCode(c[j]);
+    if (!/^(<v ?\/>|<v><\/v>)?<\/c>/.test(s)) { cu++; continue; }
+    while (k > 0 && !(c[k] === 60 && c[k + 1] === 99 && c[k + 2] === 32)) k--;
+    let cap = '';
+    for (; k < i && c[k] !== 62; k++) cap += String.fromCharCode(c[k]);
+    if (/ t="str"/.test(cap)) cu++; else fara++; // un text gol e tot un rezultat
+  }
+  return [cu, fara];
+}
+
 /** Un xlsx cu foi mari se împachetează la loc fără celule goale, poze și legături. Restul rămâne neatins. */
-function usureaza(b: Uint8Array): Uint8Array {
+function usureaza(b: Uint8Array, stare: { necalculat: boolean }): Uint8Array {
   if (b[0] !== 0x50 || b[1] !== 0x4b) return b;
   const z = X.CFB.read(b, { type: 'array' });
   const eFoaie = (p: string) => /xl\/worksheets\/[^/]+\.xml$/i.test(p);
+  let cu = 0, fara = 0;
+  z.FileIndex.forEach((e: any, i: number) => { if (eFoaie(z.FullPaths[i]) && e.content) { const [a, b] = formule(e.content); cu += a; fara += b; } });
+  stare.necalculat = fara > 0 && !cu;
   if (!z.FileIndex.some((e: any, i: number) => eFoaie(z.FullPaths[i]) && (e.content?.length ?? 0) > 3e5)) return b;
   const n = X.CFB.utils.cfb_new();
   z.FileIndex.forEach((e: any, i: number) => {
@@ -87,12 +107,12 @@ function usureaza(b: Uint8Array): Uint8Array {
   return new Uint8Array(X.CFB.write(n, { fileType: 'zip', type: 'array', compression: false } as any) as any);
 }
 
-function deschide(octeti: Uint8Array): Foaie[] {
+function deschide(octeti: Uint8Array, stare: { necalculat: boolean }): Foaie[] {
   const zip = octeti[0] === 0x50 && octeti[1] === 0x4b, ole = octeti[0] === 0xd0 && octeti[1] === 0xcf;
   if (!zip && !ole) throw new Error(NU_POT); // altfel SheetJS ia orice text drept tabel
   let w: X.WorkBook;
   try {
-    try { w = X.read(usureaza(octeti), OPT); } catch { w = X.read(octeti, OPT); }
+    try { w = X.read(usureaza(octeti, stare), OPT); } catch { w = X.read(octeti, OPT); }
   } catch (e) { throw new Error(/password|encrypt/i.test(String(e)) ? PAROLA : NU_POT); }
   return w.SheetNames.map((nume, i) => {
     const d: any[][] = (w.Sheets[nume] as any)?.['!data'] ?? [], r: Rand[] = [];
@@ -114,13 +134,13 @@ function deschide(octeti: Uint8Array): Foaie[] {
 
 const LUNA = /(^|[ \d])(ianuarie|februarie|martie|aprilie|mai|iunie|iulie|august|septembrie|octombrie|noiembrie|decembrie|luna)( |$)/;
 const FIRMA = /\b(s ?r ?l|s ?a|p ?f ?a|i ?i)$/;
-const eNume = (n: string) => (/^(denumire|descriere|explicati|element de investi|specificati)/.test(n) && !/proiect|obiectiv|beneficiar/.test(n)) || /^(lucrar[ei]|articol|operati[ei]|activitate|articol de deviz)$/.test(n);
+const eNume = (n: string) => (/^(denumire|descriere|explicati|element de investi|specificati|(item )?description|capitol\w* de lucrari)/.test(n) && !/proiect|obiectiv|beneficiar/.test(n)) || /^(lucrar[ei]|articol|operati[ei]|activitate|articol de deviz)$/.test(n);
 const eCod = (n: string) => /^(cod|simbol|indicativ)\b/.test(n);
 const eNr = (n: string) => /^(nr|nrc|poz|pozitie|crt|nr crt|nr art|nr pozitie)$/.test(n);
-const eUm = (n: string) => /^(u ?m|unitate(a)?( de)? masura|unit)$/.test(n);
-const eCant = (n: string) => /^cant(itat\w*)?\b/.test(n);
-const ePret = (n: string) => /^(pret(ul)?( unitar)?|p u|tarif)\b/.test(n) && !/total/.test(n);
-const eTotal = (n: string) => /^(total|valoare|pret total|suma)\b/.test(n) || /^lei\b.*tva/.test(n);
+const eUm = (n: string) => /^(u ?m|unit\w*( de)?( m(as\w*)?)?)$/.test(n);
+const eCant = (n: string) => /^(cant(itat\w*)?|qty|quantity)\b/.test(n);
+const ePret = (n: string) => /^(pret(ul)?( unitar)?|p ?u|tarif|(unit )?(price|rate))\b/.test(n) && !/total/.test(n);
+const eTotal = (n: string) => /^(total|valoare|pret(ul)? total|suma|amount)\b/.test(n) || /^lei\b.*tva/.test(n);
 const eCtr = (n: string) => /^(valoare |total )?contract(ual\w*|at\w*)?$/.test(n);
 const eExe = (n: string) => /\b(executat\w*|realizat\w*)\b/.test(n);
 const eSub = (n: string) => /^(mat|material|materiale|man|manopera|utilaj|utilaje|transport)$/.test(n);
@@ -148,8 +168,10 @@ type Cap = {
   /** Rândul principal, primul și ultimul rând al capului. */
   r0: number; r1: number; r2: number;
   nume: number; cod: number; nr: number; um: number; cant: number; total: number; ctr: number; exe: number;
+  /** Coloana „% executat”, când nu e alta, și 100 dacă e scris 50, nu 0,5. */
+  exePct: number; pctDin: number;
   exeCant: boolean; luni: number[]; pret: number[]; descrieri: number[];
-  titluri: string[]; ignorata: boolean; utilaje: boolean;
+  titluri: string[]; ignorata: boolean; utilaje: boolean; euro: boolean;
 };
 
 /** Înțelege coloanele dintr-un cap de tabel. `pana` e rândul la care se termină tabelul. */
@@ -185,6 +207,7 @@ function citesteCap(r: Rand[], r0: number, pana: number): Cap {
   const nota = (x: number) => (/cantit|\bcant\b/.test(sub[x]) ? 0 : 4) + (/cumul|la zi|total/.test(plin[x]) ? 2 : 0) + (col((n) => eCtr(n)).some((c) => c < x && x - c < 4) ? 1 : 0);
   const exe = exeMari.length ? exeMari.reduce((a, b) => (nota(b) > nota(a) ? b : a)) : -1;
   const luni = exeToate.filter((x) => LUNA.test(plin[x]) && !/cumul/.test(plin[x]) && !/cantit/.test(sub[x]));
+  const exePct = exe < 0 && !luni.length ? col((n, p) => eExe(p) && /procent|%/.test(p) && !eRest(p) && !strain(p) && !/anterior|precedent/.test(p))[0] ?? -1 : -1;
   const eContract = (n: string, p: string) => !strain(p) && !eRest(p) && (eCtr(n) || (/\bcontract(ual\w*|at\w*)?\b/.test(p) && eTotal(n)));
   const ctrs = col((n, p) => eContract(n, p));
   const ctr = !ctrs.length ? -1 : exe < 0 ? ctrs[0] : ctrs.reduce((a, b) => (b < exe && b > a ? b : a));
@@ -194,7 +217,10 @@ function citesteCap(r: Rand[], r0: number, pana: number): Cap {
   const oferta = totaluri.filter((x) => x < limita).length ? totaluri.filter((x) => x < limita) : totaluri;
   const pTot = (x: number) => (/total/.test(plin[x]) ? 2 : 0) + (/(cu|inclusiv) tva/.test(plin[x]) ? -3 : 0);
   let total = oferta.length ? oferta.reduce((a, b) => (pTot(b) >= pTot(a) ? b : a)) : -1;
-  const ignorata = total >= 0 && !cateNumere(total) && oferta.some((x) => x !== total && cateNumere(x));
+  // „Total” gol lângă „Valoare” plină: dacă și prețurile pe material și manoperă sunt goale, e o ofertă necompletată; altfel sumele sunt în „Valoare”.
+  const plina = total >= 0 && !cateNumere(total) ? oferta.find((x) => x !== total && cateNumere(x)) ?? -1 : -1;
+  const sablon = col((n, p) => eSub(n) && !strain(p)), ignorata = plina >= 0 && sablon.length > 0 && !sablon.some(cateNumere);
+  if (plina >= 0 && !ignorata) total = plina;
 
   let pret = col((n, p, x) => (eSub(n) || ePret(n)) && !strain(p) && !eExe(p) && !eRest(p) && !eTotal(n) && (total < 0 || x < total));
   if (pret.some((x) => eSub(sub[x]))) pret = pret.filter((x) => eSub(sub[x]));
@@ -237,7 +263,9 @@ function citesteCap(r: Rand[], r0: number, pana: number): Cap {
   }
   return {
     r0, r1, r2, nume, cod, nr, um, cant, total, ctr, exe, exeCant: exe >= 0 && /cantit|\bcant\b/.test(sub[exe]),
+    exePct, pctDin: exePct >= 0 && date.some((R) => (numar(R[exePct]) ?? 0) > 1.5) ? 100 : 1,
     luni, pret, descrieri, titluri, ignorata, utilaje: nume >= 0 && /investi/.test(sub[nume] ?? ''),
+    euro: r.slice(r1, r2 + 1).some((R) => [total, ctr].some((x) => /€|\beuro?\b/i.test(text(R[x])))),
   };
 }
 
@@ -267,14 +295,24 @@ type Citita = {
   /** Totalul scris în foaie, dacă nu e suma articolelor. */
   scris: Suma | null; suma: Suma;
   aditional: { n: number; val: number }; minus: { n: number; val: number }; titluri: Suma;
-  ignorata: boolean; utilaje: boolean; areCtr: boolean;
+  ignorata: boolean; utilaje: boolean; euro: boolean; areCtr: boolean;
   /** Lei executați luați din luni, fiindcă totalul era gol, și câte articole au totalul diferit de luni. */
   dinLuni: number; altLuni: number; faraCant: number;
+  /** Articole cu bani, dar fără cantitate, trecute ca o singură bucată. */
+  unaBuc: number;
 };
 const zero = (): Suma => ({ val: 0, ctr: 0, exe: 0 });
+const areBani = (x: Citita) => x.suma.val > 0 || x.suma.ctr > 0;
 const aproape = (a: number, b: number) => Math.abs(a - b) <= Math.max(2, Math.abs(b) * 0.0005);
 
-function citesteFoaie(f: Foaie): Citita {
+/** „12” după „11” sau „12”, „4.11” după „4.10”: același șir de articole, nu un titlu de capitol. */
+const urmeaza = (a: string, b: string) => {
+  const x = a.split('.'), y = b.split('.'), d = Number(x.pop()) - Number(y.pop());
+  return (d === 0 || d === 1) && x.join('.') === y.join('.');
+};
+
+/** `doarSume`: documentul nu are cantități nicăieri, așa că orice rând cu nume și sumă e o lucrare. */
+function citesteFoaie(f: Foaie, doarSume = false): Citita {
   let cap = capete(f.r);
   const cod = codLista(f.nume);
   // Foaie fără cap de tabel, dar cu rânduri „cod | denumire | cantitate”.
@@ -284,7 +322,7 @@ function citesteFoaie(f: Foaie): Citita {
   }
   const o: Citita = {
     foaie: f.nume, cod, numeObiect: '', obiect: cod ? cod.split('_')[0] : obiectDin(f.nume), titlu: '', art: [], scris: null, suma: zero(),
-    aditional: { n: 0, val: 0 }, minus: { n: 0, val: 0 }, titluri: zero(), ignorata: false, utilaje: false, areCtr: false, dinLuni: 0, altLuni: 0, faraCant: 0,
+    aditional: { n: 0, val: 0 }, minus: { n: 0, val: 0 }, titluri: zero(), ignorata: false, utilaje: false, euro: false, areCtr: false, dinLuni: 0, altLuni: 0, faraCant: 0, unaBuc: 0,
   };
   if (!cap.length) return o;
   const antet: string[] = [];
@@ -301,18 +339,20 @@ function citesteFoaie(f: Foaie): Citita {
   let aditional = /\bact\w* ad/.test(norm(f.nume)), deLaTotal = zero();
   let totaluri: { t: Suma; ultim: Suma }[] = [];
   const vazute = new Map<string, number>();
+  // Grupa și obiectul trec și peste un cap de tabel repetat.
+  let grup: string[] = [], liber = true, ultimNume = '', obiect = o.obiect;
+  const titlu = (s: string) => {
+    if (s.length > 140 || /^nota\b/i.test(s)) return;
+    const k = obiectDin(s);
+    if (k && norm(s).length < 40) obiect = k;
+    grup = liber ? [...grup, s] : [s]; liber = true; ultimNume = '';
+  };
   cap.forEach((r0, i) => {
     const pana = cap[i + 1] ?? f.r.length, c = citesteCap(f.r, r0, pana);
     if (c.nume < 0) return;
-    o.ignorata ||= c.ignorata; o.utilaje ||= c.utilaje; o.areCtr ||= c.ctr >= 0;
-    let grup: string[] = c.titluri, liber = true, ultimNume = '', obiect = o.obiect;
-    const titlu = (s: string) => {
-      if (s.length > 140 || /^nota\b/i.test(s)) return;
-      const k = obiectDin(s);
-      if (k && norm(s).length < 40) obiect = k;
-      grup = liber ? [...grup, s] : [s]; liber = true; ultimNume = '';
-    };
-    if (grup.length) { const g = grup; grup = []; g.forEach(titlu); }
+    o.ignorata ||= c.ignorata; o.utilaje ||= c.utilaje; o.euro ||= c.euro; o.areCtr ||= c.ctr >= 0;
+    c.titluri.forEach(titlu);
+    let ultimNr = '', cuBani = true; // numărul ultimului articol și dacă are sumă pe rândul lui
     const stanga = Math.max(c.nume, c.nr, c.cod), final = Math.max(c.total, c.cant, c.um, stanga);
     for (let y = c.r2 + 1; y < pana; y++) {
       const R = f.r[y];
@@ -325,12 +365,13 @@ function citesteFoaie(f: Foaie): Citita {
       // Căsuța goală la „Executat” nu înseamnă zero dacă lunile sunt completate.
       const total = c.exe < 0 ? null : numar(R[c.exe]), luni = c.luni.reduce((s, x) => s + (numar(R[x]) ?? 0), 0);
       let exe = total ?? luni;
+      if (c.exePct >= 0) exe = ((ctr || oferta) * (numar(R[c.exePct]) ?? 0)) / c.pctDin;
       if (c.exeCant && total !== null) exe = q ? (exe * (ctr || oferta)) / q : 0;
 
       const texte = R.slice(0, final + 1).filter((x): x is string => typeof x === 'string');
       if (texte.some((s) => /^act\w* ad/.test(norm(s)) && s.length < 60)) { aditional = true; continue; }
-      if (!q && texte.some((s) => /^(sub ?)?total\b/.test(norm(s)))) {
-        if (!aditional && (oferta || ctr || exe)) { totaluri.push({ t: { val: oferta, ctr, exe }, ultim: deLaTotal }); deLaTotal = zero(); }
+      if (!q && texte.some((s) => /^(sub ?|grand )?total\b/.test(norm(s)) || (doarSume && /\b(total|tva)\b/.test(norm(s))))) {
+        if (!aditional && !texte.some((s) => /\btva\b/.test(norm(s)) && !/fara tva/.test(norm(s))) && (oferta || ctr || exe)) { totaluri.push({ t: { val: oferta, ctr, exe }, ultim: deLaTotal }); deLaTotal = zero(); }
         continue;
       }
 
@@ -338,7 +379,15 @@ function citesteFoaie(f: Foaie): Citita {
       let nr = [c.cod, c.nr].map((x) => (x < 0 ? '' : typeof R[x] === 'number' ? String(R[x]) : text(R[x]))).find(Boolean) ?? '';
       const alaturi = nr && !eCodArt(nr) ? nr : '';
       if (alaturi) nr = '';
-      const eArticol = (nume || (desc.length && ultimNume)) && (q || (um && (oferta || ctr || exe)));
+      // Devizul F3 scrie banii sub articol, pe rânduri „material”, „manoperă”, „utilaj”, „transport”.
+      const ultim = o.art[o.art.length - 1];
+      if (ultimNr !== '' && !q && !um && eSub(norm(nume))) {
+        if (!cuBani && !aditional) { ultim.oferta += oferta; ultim.valoare = rot(ultim.oferta); o.suma.val += oferta; deLaTotal.val += oferta; }
+        continue;
+      }
+      const dedesubt = f.r.slice(y + 1, pana).find((Q) => Q.length), copii = nr && dedesubt?.slice(0, stanga + 1).some((x) => String(x ?? '').startsWith(`${nr}.`));
+      const farQ = nume && !q && !copii && ((doarSume && c.cant < 0 && (oferta > 0 || ctr > 0)) || (!um && c.total >= 0 && ctr > 0 && !oferta && nr && urmeaza(nr, ultimNr)));
+      const eArticol = farQ || ((nume || (desc.length && ultimNume)) && (q || (um && (oferta || ctr || exe))));
       if (!eArticol) {
         const s = nume || alaturi || (obiectDin(nr) && nr);
         if (s && !um && !q && !eGrup(norm(s))) {
@@ -352,7 +401,7 @@ function citesteFoaie(f: Foaie): Citita {
       }
       if (alaturi) titlu(alaturi); // titlul grupei stă pe același rând cu primul articol
       if (nume) ultimNume = nume;
-      liber = false;
+      liber = false; ultimNr = nr || '?'; cuBani = oferta > 0 || ctr > 0;
       if (aditional) { o.aditional.n++; o.aditional.val += oferta; continue; }
       if ((q ?? 0) < 0 || oferta < 0 || ctr < 0) { o.minus.n++; o.minus.val += ctr || oferta; continue; }
 
@@ -361,9 +410,10 @@ function citesteFoaie(f: Foaie): Citita {
       const k = (vazute.get(baza) ?? 0) + 1;
       vazute.set(baza, k);
       o.art.push({
-        id: k > 1 ? `${baza}#${k}` : baza, lista: '', obiect, nume: intreg, um: unitate(um), cantitate: rot(q || 1, 3),
+        id: k > 1 ? `${baza}#${k}` : baza, lista: '', obiect, nume: intreg, um: unitate(um) || (q ? '' : 'ans'), cantitate: rot(q || 1, 3),
         valoare: rot(ctr || oferta), dinContract: ctr !== 0, executat: rot(exe), grup: grup[grup.length - 1] ?? '', ctr, oferta, cheie: `${norm(intreg)}|${rot(q ?? 0, 2)}`,
       });
+      if (!q) o.unaBuc++;
       if (total === null && c.exe >= 0 && luni) o.dinLuni += luni;
       else if (c.luni.length > 1 && !c.exeCant && !aproape(exe, luni)) o.altLuni++;
       for (const s of [o.suma, deLaTotal]) { s.val += oferta; s.ctr += ctr; s.exe += exe; }
@@ -428,32 +478,52 @@ function titluDocument(F: Foaie[], centrale: Set<string>): string {
   return curat(sus.find((s) => /^list\w* (de|cu)/.test(norm(s)) && s.length > 12) ?? '');
 }
 
-/** Aceeași listă pusă de două ori s-ar aduna de două ori. */
-function copie(a: Citita, inainte: Citita[]): Citita | null {
+/** Numele foii fără „(2)”, „copie”, „rev. 3”: așa arată o copie făcută în Excel. */
+const faraCopie = (s: string) => norm(s.replace(/\(\d+\)\s*$/, '')).replace(/\b(copi[ea]|copy|old|vech\w*|nou\w*|final\w*|rev\w*|v)( ?\d+)?\b/g, '').trim();
+
+/** Aceeași listă pusă de două ori s-ar aduna de două ori. `sigur` e fals când doar seamănă, ca două blocuri la fel. */
+function copie(a: Citita, inainte: Citita[]): { b: Citita; sigur: boolean } | null {
+  let seamana: Citita | null = null;
   for (const b of inainte) {
     const cheiB = new Set(b.art.map((x) => x.cheie)), la = a.art.filter((x) => cheiB.has(x.cheie)).length / a.art.length;
-    if (a.cod && a.cod === b.cod ? la >= 0.6 : a.art.length >= 5 && la >= 0.95 && aproape(a.suma.val, b.suma.val) && b.art.length === a.art.length) return b;
+    if (la >= 0.6 && (a.cod ? a.cod === b.cod : !b.cod && faraCopie(a.foaie) === faraCopie(b.foaie))) return { b, sigur: true };
+    if (a.art.length < 5 || la < 0.95 || a.art.length !== b.art.length) continue;
+    if (!areBani(a) !== !areBani(b)) return { b, sigur: true }; // cantitățile într-o foaie, oferta în alta
+    if (areBani(a) && aproape(a.suma.val, b.suma.val)) seamana ??= b;
   }
-  return null;
+  return seamana && { b: seamana, sigur: false };
 }
 
 /** Citește documentul cu banii. `titlu` e gol dacă documentul nu are. Aruncă un mesaj pe înțelesul inginerului. */
 export function citesteBani(octeti: Uint8Array): DocBani {
-  const F = deschide(octeti), obs: string[] = [];
+  const stare = { necalculat: false }, F = deschide(octeti, stare), obs: string[] = [];
   const vizibile = F.filter((f) => !f.ascunsa), ascunse = F.filter((f) => f.ascunsa && f.r.some((R) => R.length));
   const { c: central, foi } = citesteCentral(vizibile);
   const goale: string[] = [], utilaje: Citita[] = [], L: Citita[] = [];
   let bune = 0;
-  const citite = vizibile.filter((f) => !foi.has(f.nume) && f.r.some((R) => R.length)).map(citesteFoaie);
+  const pline = vizibile.filter((f) => !foi.has(f.nume) && f.r.some((R) => R.length));
+  let citite = pline.map((f) => citesteFoaie(f));
+  const doarSume = !stare.necalculat && !citite.some((x) => x.art.length);
+  if (doarSume) {
+    citite = pline.map((f) => citesteFoaie(f, true));
+    if (citite.some((x) => x.art.length)) obs.push('Documentul nu are cantități, doar sume. Fiecare lucrare intră ca un singur ansamblu.');
+  }
   for (const x of citite) if (x.art.length && !x.utilaje) bune++;
   for (const x of citite) {
     if (!x.art.length) { goale.push(x.foaie); continue; }
     if (x.utilaje && bune) { utilaje.push(x); continue; }
-    const b = copie(x, L);
-    if (b) obs.push(`Foaia „${x.foaie}” e aproape la fel cu „${b.foaie}”. Am luat doar prima, ca să nu se adune de două ori.`);
-    else L.push(x);
+    const c = copie(x, L);
+    if (!c?.sigur) {
+      L.push(x);
+      if (c) obs.push(`Foile „${c.b.foaie}” și „${x.foaie}” au aceleași articole și aceleași sume. Le-am adunat pe amândouă. Dacă una e copie, șterge-o din document.`);
+      continue;
+    }
+    const iau = areBani(x) && !areBani(c.b) ? x : c.b, las = iau === x ? c.b : x;
+    if (iau === x) L[L.indexOf(c.b)] = x;
+    obs.push(`Foaia „${las.foaie}” e aproape la fel cu „${iau.foaie}”. Am luat doar „${iau.foaie}”, ca să nu se adune de două ori.`);
   }
-  if (!L.length) throw new Error(GOL);
+  if (!L.length) throw new Error(stare.necalculat ? NECALCULAT : GOL);
+  if (stare.necalculat) obs.push(NECALCULAT);
 
   // Numele listelor
   const liste: DocBani['liste'] = [], articole: ArticolBani[] = [], nume = new Map<Citita, string>(), ids = new Set<string>();
@@ -481,6 +551,10 @@ export function citesteBani(octeti: Uint8Array): DocBani {
   else if (fara) obs.push(`${cate(fara, 'Un articol are', 'articole au')} cantitate, dar nu ${fara === 1 ? 'are' : 'au'} preț și intră cu 0 lei: ${scurt(L.map((x) => [cod(x), x.art.filter((a) => !a.valoare).length] as const).filter((x) => x[1]).sort((a, b) => b[1] - a[1]).map(([c, n]) => `${c} (${n})`))}.`);
   const nec = L.filter((x) => x.faraCant), cateNec = nec.reduce((s, x) => s + x.faraCant, 0);
   if (cateNec) obs.push(`${cate(cateNec, 'Un rând nu are', 'rânduri nu au')} cantitate și nu ${cateNec === 1 ? 'l-am' : 'le-am'} luat: ${scurt(nec.map((x) => `${cod(x)} (${x.faraCant})`))}.`);
+  const una = doarSume ? [] : L.filter((x) => x.unaBuc), cateUna = una.reduce((s, x) => s + x.unaBuc, 0);
+  if (cateUna) obs.push(`${cate(cateUna, 'Un articol are', 'articole au')} bani, dar nu ${cateUna === 1 ? 'are' : 'au'} cantitate. Am pus 1: ${scurt(una.map((x) => `${cod(x)} (${x.unaBuc})`))}.`);
+  const euro = L.filter((x) => x.euro);
+  if (euro.length) obs.push(`Sumele par în euro la ${scurt(euro.map(cod))}. Aplicația le ia drept lei. Alege documentul cu prețurile în lei.`);
   const ign = L.filter((x) => x.ignorata);
   if (ign.length) obs.push(`Coloana „Total” e goală la ${scurt(ign.map(cod))}. Sumele din coloana „Valoare” par orientative și nu le-am luat.`);
 

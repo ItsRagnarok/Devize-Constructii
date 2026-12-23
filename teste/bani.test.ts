@@ -201,6 +201,88 @@ test('O foaie mare plină de celule goale se citește repede și la fel', () => 
   assert.deepEqual(d.articole.map((x) => [x.nume, x.valoare]), [['Gard', 3000]]);
 });
 
+const CAP: R = ['Nr.', 'Denumire', 'UM', 'Cantitate', 'PU', 'Valoare'];
+const sase = (q = 3): R[] => [1, 2, 3, 4, 5, 6].map((i) => [i, `Lucrarea ${i}`, 'mp', i * q, 10, i * q * 10]);
+const scurt = (d: ReturnType<typeof citesteBani>) => d.articole.map((x) => [x.nume, x.um, x.cantitate, x.valoare]);
+
+test('Alte cuvinte în cap, prescurtate sau în engleză, și total cu TVA', () => {
+  const a = citesteBani(fisier({ D: [['Poz.', 'Denumirea lucrărilor', 'Unit. măs.', 'Cant.', 'Preț/UM', 'Valoare totală (lei)'], [1, 'Sapatura', 'mc', 10, 20, 200], [_, 'TOTAL fără TVA', _, _, _, 200], [_, 'TOTAL cu TVA', _, _, _, 242]] }));
+  assert.deepEqual([scurt(a), a.observatii], [[['Sapatura', 'm³', 10, 200]], []]);
+  for (const cap of [['Item', 'Description', 'Unit', 'Qty', 'Unit price', 'Amount'], ['No.', 'Description of works', 'Unit', 'Quantity', 'Rate', 'Total price']]) {
+    const d = citesteBani(fisier({ BoQ: [cap, [1, 'Excavation', 'm3', 10, 20, 200], [_, 'Grand total', _, _, _, 200]] }));
+    assert.deepEqual(scurt(d), [['Excavation', 'm³', 10, 200]]);
+  }
+});
+
+test('Mai multe obiecte în aceeași foaie, cu capul repetat', () => {
+  const d = citesteBani(fisier({ T: [['OBIECT 1 - Hala'], CAP, [1, 'Beton', 'mc', 10, 500, 5000], ['TOTAL', _, _, _, _, 5000], ['OBIECT 2 - Birouri'], CAP, [1, 'Beton', 'mc', 4, 500, 2000], CAP, [2, 'Cofraj', 'mp', 8, 50, 400], ['OBIECT 3 - Gard'], [1, 'Beton', 'mc', 1, 500, 500]] }));
+  assert.deepEqual(d.articole.map((x) => [x.obiect, x.valoare]), [['1', 5000], ['2', 2000], ['2', 400], ['3', 500]]);
+});
+
+test('Doar sume, fără cantități: capitolele cu rânduri sub ele nu se adună de două ori', () => {
+  const d = citesteBani(fisier({ D: [['Nr.', 'Denumire', 'Valoare'], ['1', 'Structura', 5000], ['1.1', 'Beton', 3000], ['1.2', 'Cofraj', 2000], ['2', 'Finisaje', 900], [_, 'TOTAL', 5900], [_, 'TVA 21%', 1239]] }));
+  assert.deepEqual(scurt(d), [['Beton', 'ans', 1, 3000], ['Cofraj', 'ans', 1, 2000], ['Finisaje', 'ans', 1, 900]]);
+  are(d, /doar sume/);
+});
+
+test('Devizul F3 cu material, manoperă, utilaj și transport sub articol', () => {
+  const d = citesteBani(fisier({ F3: [['Nr.', 'Simbol', 'Capitol de lucrări', 'UM', 'Cantitatea', 'Prețul unitar', 'Prețul total'], [1, 'AA01', 'Sapatura', 'mc', 10], [_, _, 'material:', _, _, 0, 0], [_, _, 'manoperă:', _, _, 20, 200], [_, _, 'utilaj:', _, _, 5, 50], [2, 'AA02', 'Beton', 'mc', 4, 500, 2000], [_, _, 'material:', _, _, 400, 1600], [_, 'TOTAL', _, _, _, _, 2250]] }));
+  assert.deepEqual([scurt(d), d.observatii], [[['Sapatura', 'm³', 10, 250], ['Beton', 'm³', 4, 2000]], []]);
+});
+
+test('Articol cu bani în contract, dar fără unitate și cantitate, față de titlu cu sumă', () => {
+  const d = citesteBani(fisier({ D: [['Nr.', 'Denumire', 'UM', 'Cantitate', 'Total', 'Contract', 'Executat'], ['3', 'Retele', _, _, _, 70, 0], ['3.1', 'Cablu', 'm', 5, 100, 90, 0], ['3.2', 'Detector', _, _, _, 40, 30], ['4', 'Diverse', _, _, _, 7, 0], ['4.1', 'Probe', 'buc', 1, 10, 10, 0]] }));
+  assert.deepEqual(scurt(d), [['Cablu', 'm', 5, 90], ['Detector', 'ans', 1, 40], ['Probe', 'buc', 1, 10]]);
+  assert.equal(pe(d, 'Detector').executat, 30);
+  are(d, /Un articol are bani, dar nu are cantitate/);
+});
+
+test('Coloana Total goală lângă Valoare plină nu pierde banii', () => {
+  const d = citesteBani(fisier({ D: [['Denumire', 'UM', 'Cantitate', 'Valoare', 'Total'], ['Beton', 'mc', 10, 5000]] }));
+  assert.deepEqual([d.articole[0].valoare, d.observatii], [5000, []]);
+});
+
+test('Executatul scris în procente se face lei', () => {
+  for (const p of [[0.5, 1], [50, 100]]) {
+    const d = citesteBani(fisier({ D: [[...CAP, 'Executat %'], [1, 'Beton', 'mc', 10, 500, 5000, p[0]], [2, 'Cofraj', 'mp', 20, 50, 1000, p[1]]] }));
+    assert.deepEqual(d.articole.map((x) => x.executat), [2500, 1000]);
+  }
+});
+
+test('Două blocuri la fel se adună, copia și lista fără prețuri nu', () => {
+  const suma = (d: ReturnType<typeof citesteBani>) => d.articole.reduce((s, x) => s + x.valoare, 0);
+  const a = citesteBani(fisier({ 'Bloc A': [CAP, ...sase()], 'Bloc B': [CAP, ...sase()], 'Bloc A (2)': [CAP, ...sase()] }));
+  assert.deepEqual([suma(a), a.liste.length], [1260, 2]);
+  are(a, /„Bloc A” și „Bloc B” au aceleași articole/);
+  const b = citesteBani(fisier({ Cantitati: [CAP.slice(0, 4), ...sase().map((x) => x.slice(0, 4))], Oferta: [CAP, ...sase()] }));
+  assert.deepEqual([suma(b), b.liste.map((l) => l.cod)], [630, ['Oferta']]);
+});
+
+test('Prețurile în euro se semnalează', () => {
+  are(citesteBani(fisier({ D: [['Denumire', 'UM', 'Cantitate', 'Valoare (€)'], ['Beton', 'mc', 10, 900]] })), /par în euro/);
+});
+
+/** Rescrie formulele din prima foaie fără rezultatul lor, ca programele care nu calculează. */
+const faraRezultat = (b: Uint8Array) => {
+  const z = X.CFB.read(b, { type: 'array' }), i = z.FullPaths.findIndex((p: string) => p.endsWith('worksheets/sheet1.xml'));
+  const xml = new TextDecoder().decode(new Uint8Array(z.FileIndex[i].content as any)).replace(/<\/f><v>[^<]*<\/v>/g, '</f><v></v>');
+  X.CFB.utils.cfb_add(z, '/xl/worksheets/sheet1.xml', new TextEncoder().encode(xml) as any);
+  return new Uint8Array(X.CFB.write(z, { fileType: 'zip', type: 'array' } as any) as any);
+};
+
+test('Formule fără rezultat salvat: calculează ce poate sau spune ce e de făcut', () => {
+  const cu = (celule: string[]) => {
+    const w = X.utils.book_new(), s = X.utils.aoa_to_sheet([CAP, [1, 'Beton', 'mc', 10, 500, 5000]]);
+    for (const c of celule) s[c].f = '1+1';
+    X.utils.book_append_sheet(w, s, 'D');
+    return faraRezultat(new Uint8Array(X.write(w, { type: 'array' })));
+  };
+  const d = citesteBani(cu(['F2']));
+  assert.equal(d.articole[0].valoare, 5000);
+  are(d, /formule necalculate/);
+  assert.throws(() => citesteBani(cu(['D2', 'F2'])), /formule necalculate/);
+});
+
 test('Respinge pe înțeles ce nu e document cu bani', () => {
   assert.throws(() => citesteBani(new TextEncoder().encode('Denumire,UM,Cantitate\nGard,ml,3')), /Nu pot citi fișierul/);
   assert.throws(() => citesteBani(new Uint8Array()), /Nu pot citi fișierul/);
