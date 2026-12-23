@@ -1,13 +1,14 @@
 import { router, useNavigation } from 'expo-router';
 import { Pressable } from 'react-native';
+import { useDate } from '@/lib/date';
 import { T } from './baza';
 
 /** Închide toată fereastra de notare, de la orice pas, și rămâi pe fila de unde ai deschis-o. */
 export function useInchide() {
-  const nav = useNavigation();
+  const nav = useNavigation(), d = useDate();
   return () => {
     const parinte = nav.getParent();
-    if (parinte?.canGoBack()) parinte.goBack(); else router.replace('/');
+    if (parinte?.canGoBack()) parinte.goBack(); else router.replace(d.pornire.zi ? '/' : '/gata');
   };
 }
 

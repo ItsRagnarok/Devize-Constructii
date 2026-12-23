@@ -34,8 +34,9 @@ export default function Cat() {
     if (pornire) puneStare(l.id, v || null);
     else if (veche && cantitate) modifica({ ...veche, zi, valoare: v });
     else {
-      // La niveluri contează ultima notare, deci cea corectată trece la urmă.
+      // La niveluri rămâne o singură notare pe zi, ca în Jurnal să nu fie una care nu mai contează.
       if (veche) sterge(veche.id);
+      if (!cantitate) d.notari.filter((x) => x.lucrare === l.id && x.zi === zi && x.id !== veche?.id).forEach((x) => sterge(x.id));
       adauga({ lucrare: l.id, zi, valoare: v });
     }
     vibreaza();

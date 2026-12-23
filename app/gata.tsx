@@ -27,7 +27,7 @@ export default function Gata() {
         <Pressable accessibilityRole="button" accessibilityLabel={`Cât e făcut la ${l.nume}, ${l.loc}`} hitSlop={8}
           onPress={() => router.push({ pathname: '/noteaza/cat', params: { id: l.id, pornire: '1' } })}
           style={{ backgroundColor: c.camp, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 10 }}>
-          <T fel="tare" culoare="plan">Cât?</T>
+          <T fel="tare" culoare="plan" maxFontSizeMultiplier={1.4}>Cât?</T>
         </Pressable>
       )} />
   );

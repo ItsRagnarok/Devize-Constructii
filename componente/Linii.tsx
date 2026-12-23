@@ -21,7 +21,7 @@ export function Linii({ a, b, n, s, fel }: { a: number; b: number; n: number; s:
     return { plan, real, lo: fel === 2 ? 0 : min - m, hi: fel === 2 ? 1 : max + m };
   }, [a, b, n, s, fel]);
 
-  const x = (z: number) => ((z - a + 1) / (b - a + 1)) * (w - 2) + 1, y = (v: number) => SUS + (1 - (v - lo) / (hi - lo)) * (H - SUS - JOS);
+  const x = (z: number) => ((z - a + 1) / (b - a + 1)) * (w - 9) + 1, y = (v: number) => SUS + (1 - (v - lo) / (hi - lo)) * (H - SUS - JOS);
   const drum = (P: [number, number][]) => P.map(([z, v], i) => `${i ? 'L' : 'M'}${x(z).toFixed(1)} ${y(v).toFixed(1)}`).join('');
   const acum = real[real.length - 1][1], planAcum = cerut(s.lucrari, n), culoare = stareTotala(s, n).zile > 0 ? c.tarziu : c.bine;
   const font = Platform.OS === 'web' ? 'system-ui, sans-serif' : undefined;
