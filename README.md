@@ -1,9 +1,19 @@
-# Aplicația de șantier (nume în lucru)
+# PolyX
 
-Aplicație iPhone: inginerul notează zilnic ce s-a făcut, iar procentele, graficul și banii se calculează singure.
+Aplicație iPhone pentru inginerul de șantier. Compară ce cere graficul de execuție cu ce s-a făcut și spune câte zile sunt de întârziere.
 
-Suntem la planificare. Încă nu există cod de aplicație.
+- `docs/SPECIFICATIE.md`: ce face versiunea 1.
+- `lib/calcule.ts`: toate formulele, cu teste în `teste/`.
+- `app/`: ecranele. `componente/`: piesele lor. `lib/baza.ts`: datele din telefon (SQLite). `lib/baza.web.ts`: proba din browser.
+- `docs/ecrane/`, `docs/mockup/`, `date-exemplu/`: prima variantă, dinainte de replanificare.
+- `formular/`: formularul trimis inginerului.
 
-- `docs/SPECIFICATIE.md`, `docs/ecrane/`: prima variantă, dinainte de replanificare.
-- `date-exemplu/lucrare.json`: date inventate.
-- `formular/`: formularul PolyX pentru inginer, o singură pagină. Răspunsurile rămân în telefonul lui.
+```bash
+npm ci
+```
+
+```bash
+npx expo start
+```
+
+Verificare: `npm run tipuri`, `npm run teste`, `npx expo-doctor`.

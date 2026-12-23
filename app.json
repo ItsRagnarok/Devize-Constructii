@@ -1,0 +1,52 @@
+{
+  "expo": {
+    "name": "PolyX",
+    "slug": "polyx",
+    "version": "1.0.0",
+    "scheme": "polyx",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "platforms": [
+      "ios",
+      "web"
+    ],
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "ro.polyx.app",
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "ro",
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "web": {
+      "output": "single",
+      "bundler": "metro",
+      "favicon": "./assets/icon.png",
+      "lang": "ro",
+      "name": "PolyX"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-status-bar",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#FFCC00",
+          "image": "./assets/splash.png",
+          "imageWidth": 160
+        }
+      ],
+      "@react-native-community/datetimepicker",
+      "expo-font"
+    ],
+    "locales": {
+      "ro": {
+        "ios": {
+          "CFBundleDisplayName": "PolyX"
+        }
+      }
+    }
+  }
+}

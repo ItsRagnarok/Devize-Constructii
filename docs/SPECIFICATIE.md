@@ -1,4 +1,41 @@
-# Specificație, versiunea 1
+# Specificație PolyX, versiunea 1
+
+Replanificată după răspunsurile inginerului. Dorința lui unică: progresul zilnic, săptămânal și lunar față de graficul de execuție. Varianta veche, cu bani și faze, e mai jos, doar ca istoric.
+
+## De unde vin datele
+
+1. **Graficul**: ce lucrări sunt, unde, când încep, când trebuie gata și, unde se știe, cantitatea. Se aduce o dată, dintr-un fișier PolyX ales din telefon. Fișierul îl pregătim noi din Microsoft Project și nu intră în codul public.
+2. **Ce era gata la început**: se bifează o dată.
+3. **Notările**: ce s-a făcut în fiecare zi. Doar asta se completează zilnic.
+
+Aplicația le compară. Nu ia nimic de pe internet.
+
+## Ecranele
+
+- **Începutul**: „Alege graficul” sau „Încearcă un exemplu”.
+- **Ce e gata acum?**: lucrările care trebuiau terminate și cele în lucru. Bifă sau „Cât?”.
+- **Azi**: zilele de întârziere, două bare (graficul cere, ai făcut), „Notează ce ai făcut”, lucrările în lucru cu ținta pe zi. Apăsare pe o lucrare: direct la „cât”.
+- **Notarea**: unde, ce, cât. Se poate alege o zi trecută.
+- **Lucrări**: toate lucrările pe locuri, cu dunga lor de timp și starea în cuvinte. Apăsare: detaliul și notările ei.
+- **Grafic**: linia graficului și linia reală, pe săptămână, lună sau tot.
+- **Jurnal**: notările pe zile, modificare, ștergere prin glisare, raportul zilei de trimis.
+
+## Formulele
+
+- Greutatea unei lucrări = zilele ei lucrătoare (luni-vineri, fără sărbători legale).
+- Graficul cere = zile lucrătoare trecute / zile lucrătoare ale lucrării, de la 0 la 100%.
+- Făcut = (gata la început + notări) / cantitate, cel mult 100%. Fără cantitate: nivel de la 0 la 10, contează ultima notare.
+- Total = media lucrărilor, după greutate.
+- Întârziere = zilele lucrătoare dintre ziua în care graficul cerea procentul de acum și azi. Sub două zile e „La timp”.
+- Ținta pe zi = ce a rămas dimineața / zilele lucrătoare până la termen. Sub cinci zile rămase se arată doar ce a rămas.
+
+## Nu intră în versiunea 1
+
+Bani, poze, raport PDF, vreme, oameni, conturi, mai multe lucrări, schimbarea termenelor din telefon, citirea directă a fișierelor .mpp.
+
+---
+
+# Istoric: prima variantă
 
 ## Problema
 
