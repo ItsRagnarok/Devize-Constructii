@@ -1,0 +1,45 @@
+name: Pornire
+# Pornește aplicația de multe ori la rând, cu date în ea. Dacă rămâne pe ecranul galben, scrie unde stă fiecare fir de execuție.
+on: workflow_dispatch
+permissions: { contents: read }
+jobs:
+  pornire:
+    strategy:
+      fail-fast: false
+      matrix: { mac: [macos-26, macos-26-intel] }
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/cache/restore@v4
+        with: { path: build/Build/Products/Release-iphonesimulator/PolyX.app, fail-on-cache-miss: true, key: "polyx-sim-${{ matrix.mac }}-${{ hashFiles('package-lock.json', 'app.json', 'assets/**') }}" }
+      - run: |
+          A=build/Build/Products/Release-iphonesimulator/PolyX.app
+          npx expo export:embed --platform ios --dev false --minify false --reset-cache --bytecode true --entry-file node_modules/expo-router/entry.js --bundle-output $A/main.jsbundle --assets-dest $A
+          cp date-exemplu/santier.json $A/santier.polyx.json
+      - run: |
+          ID=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | test("^iPhone"))] | last | .udid')
+          xcrun simctl boot "$ID" && xcrun simctl bootstatus "$ID" -b
+          xcrun simctl install "$ID" build/Build/Products/Release-iphonesimulator/PolyX.app
+          mkdir -p poze; BLOCAT=0
+          # Galben pe tot ecranul: aproape fără albastru.
+          galben() { xcrun simctl io "$ID" screenshot poze/acum.png >/dev/null 2>&1; sips -z 1 1 -s format bmp poze/acum.png --out poze/acum.bmp >/dev/null; [ "$(tail -c 4 poze/acum.bmp | od -An -tu1 | awk '{print $1}')" -lt 90 ]; }
+          for i in $(seq 1 40); do
+            xcrun simctl terminate "$ID" ro.polyx.app 2>/dev/null || true
+            PID=$(xcrun simctl launch "$ID" ro.polyx.app | awk '{print $NF}'); T=$(date +%s); sleep 2
+            while galben; do
+              if [ $(( $(date +%s) - T )) -gt 60 ]; then
+                echo "BLOCAT la pornirea $i"; BLOCAT=$((BLOCAT+1)); sample "$PID" 3 -file "poze/fire-$i.txt" >/dev/null 2>&1 || true; cp poze/acum.png "poze/blocat-$i.png"; break
+              fi
+              sleep 1
+            done
+            echo "pornirea $i: $(( $(date +%s) - T )) s"
+          done
+          echo "blocaje: $BLOCAT din 40"; od -An -tu1 poze/acum.bmp | tail -2
+          [ "$BLOCAT" = 0 ]
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'pornire-${{ matrix.mac }}', path: poze }
