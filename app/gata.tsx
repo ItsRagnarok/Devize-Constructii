@@ -53,7 +53,7 @@ function Lista() {
   const cat1 = (l: Lucrare) => router.push(!eNivel(articolePe(d, l.id), stari) && articolePe(d, l.id).length > 1 ? { pathname: '/noteaza/ce', params: { lucrare: l.id, pornire: '1' } } : { pathname: '/noteaza/cat', params: { id: deNotat(d, l).id, pornire: '1' } });
   const rand = (l: Lucrare, i: number, L: Lucrare[]) => (
     <Rand key={l.id} titlu={l.nume} ultim={i === L.length - 1} sub={l.loc + partial(l)}
-      onPress={() => puneStari(toata(l, !eGata(l)))} eticheta={`${l.nume}, ${l.loc}, ${eGata(l) ? 'gata' : 'nu e gata'}`}
+      onPress={() => puneStari(toata(l, !eGata(l)))} eticheta={`${l.nume}, ${l.loc}, ${eGata(l) ? 'gata' : partial(l).replace(' · ', '') || 'neînceput'}`}
       stanga={<Icoana nume={eGata(l) ? 'checkmark.circle.fill' : 'circle'} web={eGata(l) ? 'check_circle' : 'radio_button_unchecked'} culoare={eGata(l) ? 'bine' : 'slab'} marime={28} />}
       actiune={eGata(l) ? undefined : (
         <Pressable accessibilityRole="button" accessibilityLabel={`Cât e făcut la ${l.nume}, ${l.loc}`} hitSlop={8} onPress={() => cat1(l)}

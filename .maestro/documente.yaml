@@ -44,7 +44,7 @@ appId: ro.polyx.app
 - tapOn: '4 din 10'
 - takeScreenshot: 35b-nivel
 - tapOn: 'Salvează'
-- extendedWaitUntil: { visible: '.*% gata.*', timeout: 10000 }
+- extendedWaitUntil: { visible: '.*40,0% gata.*', timeout: 10000 }
 - scrollUntilVisible: { element: 'Începem', direction: DOWN }
 - tapOn: 'Începem'
 - extendedWaitUntil: { visible: 'Notează ce ai făcut', timeout: 15000 }

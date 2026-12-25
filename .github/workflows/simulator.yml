@@ -53,13 +53,24 @@ jobs:
           xcrun simctl boot "$ID" && xcrun simctl bootstatus "$ID" -b
           xcrun simctl install "$ID" build/Build/Products/Release-iphonesimulator/PolyX.app
           curl -fsSL https://get.maestro.mobile.dev | bash
-          export PATH="$PATH:$HOME/.maestro/bin" MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_DRIVER_STARTUP_TIMEOUT=180000
-          cd poze && maestro --device "$ID" test --debug-output debug ../.maestro/tur.yaml || E=1
+          export PATH="$PATH:$HOME/.maestro/bin" MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_DRIVER_STARTUP_TIMEOUT=300000
+          cd poze
+          # Robotul se mai blochează singur. Dacă nu a picat niciun pas al aplicației, dar nici nu a terminat, îl pornim iar.
+          set -o pipefail
+          proba() {
+            for i in 1 2 3; do
+              if maestro --device "$ID" test --debug-output "$1" "../.maestro/$2.yaml" 2>&1 | tee ultima.txt; then return 0; fi
+              if grep -q 'FAILED$' ultima.txt; then return 1; fi
+              echo "robotul s-a blocat la $2, încercarea $i"
+            done
+            return 1
+          }
+          proba debug tur || E=1
           # A doua oară, cu un șantier inventat pus în aplicație, cum o primește inginerul.
           xcrun simctl uninstall "$ID" ro.polyx.app
           cp ../date-exemplu/santier.json ../build/Build/Products/Release-iphonesimulator/PolyX.app/santier.polyx.json
           xcrun simctl install "$ID" ../build/Build/Products/Release-iphonesimulator/PolyX.app
-          maestro --device "$ID" test --debug-output debug2 ../.maestro/cu-santier.yaml || E=1
+          proba debug2 cu-santier || E=1
           # A treia oară, cu două documente inventate alese din Fișiere, cum face inginerul la fiecare șantier nou.
           xcrun simctl uninstall "$ID" ro.polyx.app
           rm ../build/Build/Products/Release-iphonesimulator/PolyX.app/santier.polyx.json
@@ -69,9 +80,9 @@ jobs:
           mkdir -p "$FISIERE/File Provider Storage" && cp ../date-exemplu/*-proba.* "$FISIERE/File Provider Storage/" && ls "$FISIERE/File Provider Storage"
           xcrun simctl terminate "$ID" com.apple.DocumentsApp || true
           xcrun simctl ui "$ID" appearance dark
-          maestro --device "$ID" test --debug-output debug3 ../.maestro/documente.yaml || E=1
+          proba debug3 documente || E=1
           xcrun simctl ui "$ID" content_size extra-extra-extra-large
-          maestro --device "$ID" test --debug-output debug4 ../.maestro/text-mare.yaml || E=1
+          proba debug4 text-mare || E=1
           xcrun simctl io "$ID" screenshot ultima.png || true
           cp ~/Library/Logs/DiagnosticReports/PolyX* . 2>/dev/null || true
           exit ${E:-0}
