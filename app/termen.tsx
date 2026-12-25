@@ -16,7 +16,7 @@ export default function Termen() {
   const bifa = <Icoana nume="checkmark" web="check" culoare="plan" marime={18} />;
   const L = caut ? d.lucrari.filter((l) => seamana(`${l.nume} ${l.loc}`, caut)) : d.lucrari;
   return (
-    <Pagina>
+    <Pagina scriu>
       <T culoare="slab" style={{ paddingHorizontal: 20, paddingVertical: 12 }}>{a.nume}</T>
       <Cauta text={caut} onText={setCaut} />
       <Rand titlu="Nicio lucrare din grafic" sub="Intră doar la bani" onPress={() => pune(null)} dreapta={a.lucrare === null ? bifa : null} ultim />

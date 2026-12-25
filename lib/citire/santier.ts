@@ -25,7 +25,7 @@ export function facSantier(nume: string, grafic: DocGrafic | null, bani: DocBani
   const legat = leagaBani(acte.randuri, deLegat, acte.liste), lucrare = (id: string) => (exista.has(legat[id]) ? legat[id] : null);
   const articole: Articol[] = bani ? bani.articole.map((a) => ({
     id: cod(a.id), lucrare: lucrare(a.id), lista: a.lista, nume: a.nume,
-    um: a.cantitate > 0 ? a.um || 'buc' : null, cantitate: a.cantitate > 0 ? a.cantitate : null, valoare: a.valoare, executat: a.executat,
+    um: a.cantitate > 0 ? a.um : null, cantitate: a.cantitate > 0 ? a.cantitate : null, valoare: a.valoare, executat: a.executat,
   })) : (vechi?.articole ?? []).map((a) => ({ ...a, lucrare: lucrare(a.id) }));
 
   const stari: Record<string, number> = {};

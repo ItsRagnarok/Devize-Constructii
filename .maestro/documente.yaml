@@ -34,6 +34,12 @@ appId: ro.polyx.app
 - tapOn: 'Adaugă șantierul'
 - extendedWaitUntil: { visible: 'Ce e gata acum.*', timeout: 15000 }
 - takeScreenshot: 35-gata
+- tapOn: 'Cât e făcut la Pereți din gips-carton.*'
+- extendedWaitUntil: { visible: '4 din 10', timeout: 10000 }
+- tapOn: '4 din 10'
+- takeScreenshot: 35b-nivel
+- tapOn: 'Salvează'
+- extendedWaitUntil: { visible: '.*% gata.*', timeout: 10000 }
 - scrollUntilVisible: { element: 'Începem', direction: DOWN }
 - tapOn: 'Începem'
 - extendedWaitUntil: { visible: 'Notează ce ai făcut', timeout: 15000 }
@@ -41,3 +47,19 @@ appId: ro.polyx.app
 - tapOn: 'Bani'
 - extendedWaitUntil: { visible: 'Făcut până azi.*', timeout: 10000 }
 - takeScreenshot: 37-bani
+# Mai multe articole la aceeași lucrare: după salvare rămâi la lista lor.
+- tapOn: 'Azi'
+- extendedWaitUntil: { visible: 'Notează ce ai făcut', timeout: 10000 }
+- tapOn: 'Pereți din gips-carton, .*'
+- extendedWaitUntil: { visible: 'Pereți din gips-carton 10 cm.*', timeout: 10000 }
+- takeScreenshot: 38-articole
+- tapOn: 'Pereți din gips-carton 10 cm.*'
+- extendedWaitUntil: { visible: 'Salvează', timeout: 10000 }
+- inputText: '5'
+- takeScreenshot: 39-cat-articol
+- tapOn: 'Salvează'
+- extendedWaitUntil: { visible: '.*azi 5.*', timeout: 10000 }
+- takeScreenshot: 39b-inapoi-la-articole
+- tapOn: 'Închide'
+- extendedWaitUntil: { visible: 'Notează ce ai făcut', timeout: 10000 }
+- takeScreenshot: 39c-azi

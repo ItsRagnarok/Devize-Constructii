@@ -1,0 +1,13 @@
+appId: ro.polyx.app
+---
+- launchApp
+- extendedWaitUntil: { visible: 'Notează ce ai făcut', timeout: 60000 }
+- takeScreenshot: 41-azi-mare
+- tapOn: 'Notează ce ai făcut'
+- extendedWaitUntil: { visible: 'Unde ai lucrat.*', timeout: 10000 }
+- takeScreenshot: 42-unde-mare
+- tapOn: 'Pereți din gips-carton 10 cm.*'
+- extendedWaitUntil: { visible: 'Cât ai făcut.*', timeout: 10000 }
+- waitForAnimationToEnd: { timeout: 5000 }
+- takeScreenshot: 43-cat-mare
+- tapOn: 'Închide'

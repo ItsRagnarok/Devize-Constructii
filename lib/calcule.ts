@@ -1,18 +1,23 @@
 // Toate formulele aplicației, ca funcții pure. Procentele și întârzierile nu se salvează, se calculează de aici.
 // Zilele sunt text AAAA-LL-ZZ (ziua locală). Înăuntru lucrăm cu numărul zilei, fără ore și fără fus orar.
 
-/** O lucrare din grafic. Fără unitate și cantitate, se notează cu niveluri de la 0 la 10. */
+import { type ListaDoc, locLista, numeLista, numeScurte } from './nume.ts';
+
+/** O lucrare din grafic. Fără cantitate, se notează cu niveluri de la 0 la 10. */
 export type Lucrare = {
   id: string;
   loc: string;
   nume: string;
   inceput: string;
   sfarsit: string;
+  /** Gol: lista are cantitatea, dar nu spune în ce se măsoară. */
   um: string | null;
   cantitate: number | null;
+  /** Denumirea din document, când pe ecran e una mai scurtă. */
+  intreg?: string;
 };
 
-/** Cu unitate: valoarea se adună. Fără unitate: valoarea e nivelul la zi, ultimul contează. */
+/** Cu cantitate: valoarea se adună. Fără cantitate: valoarea e nivelul la zi, ultimul contează. */
 export type Notare = { id: number; lucrare: string; zi: string; valoare: number };
 
 /** Ce era deja făcut înainte de prima zi notată. */
@@ -35,7 +40,7 @@ export type Articol = {
   manual?: boolean;
 };
 
-export type Santier = { lucrari: Lucrare[]; articole?: Articol[]; pornire: Pornire; notari: Notare[] };
+export type Santier = { lucrari: Lucrare[]; articole?: Articol[]; pornire: Pornire; notari: Notare[]; acte?: { liste: ListaDoc[] } };
 /** Ce trebuie ca să afli cât e făcut. */
 type Stadiu = Pick<Santier, 'pornire' | 'notari' | 'articole'>;
 type Masurat = Pick<Lucrare, 'id' | 'um' | 'cantitate'>;
@@ -79,8 +84,8 @@ export const zileLucratoare = (a: number, b: number) => (b < a ? 0 : index(b) - 
 
 // ---------- o lucrare
 
-export const total = (l: Masurat) => (l.um && l.cantitate ? l.cantitate : 10);
-export const cuCantitate = (l: Masurat) => !!(l.um && l.cantitate);
+export const total = (l: Masurat) => l.cantitate || 10;
+export const cuCantitate = (l: Masurat) => !!l.cantitate;
 
 // Notările și articolele se caută de mii de ori la o desenare, deci se așază o singură dată pe lucrări.
 function grupate<X extends object>(memo: WeakMap<X[], Map<string, X[]>>, L: X[], cheie: (x: X) => string | null) {
@@ -213,7 +218,7 @@ export const inLucru = (s: Santier, n: number) =>
 /** Cât trebuie făcut pe zi, de azi până la termen. Se socotește de dimineață, ca să nu fugă ținta când notezi. */
 export function tinta(l: Lucrare, n: number, s: Stadiu) {
   const ramas = Math.max(0, rotund(total(l) - facut(l, n - 1, s)));
-  const zile = zileLucratoare(n, nrZi(l.sfarsit)), x = ramas / zile, pas = x < 10 && l.um !== 'buc' ? 10 : 1;
+  const zile = zileLucratoare(n, nrZi(l.sfarsit)), x = ramas / zile, bucati = l.um === 'buc' || (!l.um && Number.isInteger(total(l))), pas = x < 10 && !bucati ? 10 : 1;
   return { ramas, zile, peZi: cuCantitate(l) && ramas > 0 && zile >= 5 ? Math.ceil(x * pas - EPS) / pas : null };
 }
 
@@ -223,10 +228,20 @@ export const perioada = (s: Santier, a: number, b: number) => ({
   real: realizat(s, b) - realizat(s, a - 1),
 });
 
+/** Numele listei, așa cum apare pe ecran. */
+export const lista = (s: Santier, cod: string) => numeLista(s.acte?.liste, cod);
+
+/** Aceeași lucrare din grafic poate aduna articole din mai multe clădiri. Atunci locul spune și clădirea, ca să nu se încurce. */
+function locArticol(s: Santier, a: Articol, l: Lucrare | undefined): string {
+  const nume = lista(s, a.lista);
+  if (!l) return nume;
+  if (articolePe(s, l.id).every((x) => x.lista === a.lista) || nume === l.loc) return l.loc;
+  return locLista([l.loc], nume) ? nume : `${l.loc} · ${nume}`;
+}
 /** Un articol văzut ca lucrare: numele și cantitatea lui, locul și termenul din grafic. Fără grafic, termenul e gol. */
 export function caLucrare(s: Santier, a: Articol): Lucrare {
-  const l = a.lucrare === null ? undefined : s.lucrari.find((x) => x.id === a.lucrare);
-  return { id: a.id, loc: l?.loc ?? a.lista, nume: a.nume, inceput: l?.inceput ?? '', sfarsit: l?.sfarsit ?? '', um: a.um, cantitate: a.cantitate };
+  const l = a.lucrare === null ? undefined : s.lucrari.find((x) => x.id === a.lucrare), nume = numeScurte(s.articole ?? []).get(a.id) ?? a.nume;
+  return { id: a.id, loc: locArticol(s, a, l), nume, ...(nume === a.nume ? null : { intreg: a.nume }), inceput: l?.inceput ?? '', sfarsit: l?.sfarsit ?? '', um: a.um, cantitate: a.cantitate };
 }
 /** Ce s-a notat poate fi o lucrare din grafic sau un articol din documentul cu banii. */
 export function gaseste(s: Santier, id: string): Lucrare | undefined {
@@ -301,7 +316,9 @@ export const numeZi = (n: number, azi: number) => (n === azi ? 'Azi' : n === azi
 export const cate = (n: number, una: string, multe: string) => (n === 1 ? una : `${numar(n)}${n % 100 > 0 && n % 100 < 20 ? '' : ' de'} ${multe}`);
 export const nrZile = (n: number) => (n === 1 ? '1 zi' : n % 100 > 0 && n % 100 < 20 ? `${n} zile` : `${n} de zile`);
 export const verdict = (zile: number) => (zile > 0 ? `${nrZile(zile)} întârziere` : zile < 0 ? `${nrZile(-zile)} în avans` : 'La timp');
-export const cat = (l: Lucrare, v: number) => (cuCantitate(l) ? `${numar(v)} ${l.um}` : `${v} din 10`);
+/** „36,5 m²”, sau doar „36,5” când lista nu are unitate. Nu punem noi una. */
+export const cuUm = (x: number, l: { um: string | null }) => (l.um ? `${numar(x)} ${l.um}` : numar(x));
+export const cat = (l: Lucrare, v: number) => (cuCantitate(l) ? cuUm(v, l) : `${numar(v)} din 10`);
 
 /** Mesajul de seară, gata de trimis. */
 export function raport(nume: string, s: Santier, zi: string): string {

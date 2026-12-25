@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { Buton, Icoana, Masura, Rand, Sectiune, T } from '@/componente/baza';
 import { Inapoi } from '@/componente/Inapoi';
 import { Pagina } from '@/componente/Pagina';
-import { articolePe, bani, cat, cuCantitate, dataLunga, deNotat, facut, gaseste, inLei, numar, nrZi, numeZi, parte, parteCeruta, procent, stare, total } from '@/lib/calcule';
+import { articolePe, bani, caLucrare, cat, cuCantitate, cuUm, dataLunga, deNotat, facut, gaseste, inLei, numar, nrZi, numeZi, parte, parteCeruta, procent, stare, total } from '@/lib/calcule';
 import { cuvinteStare } from '@/lib/cuvinte';
 import { useAzi, useDate } from '@/lib/date';
 
@@ -24,10 +24,11 @@ export function Detaliu({ inapoi }: { inapoi: '/lucrari' | '/bani' }) {
       <View style={{ paddingHorizontal: 20, paddingTop: 12, gap: 18 }}>
         <View style={{ gap: 4 }}>
           <T fel="titlu" accessibilityRole="header">{l.nume}</T>
+          {l.intreg ? <T fel="mic" culoare="slab">{l.intreg}</T> : null}
           {s ? <T fel="tare" culoare={s.culoare}>{s.text}</T> : null}
         </View>
         {dinGrafic ? <Masura text="Graficul cere" valoare={procent(parteCeruta(l, n))} parte={parteCeruta(l, n)} culoare="plan" /> : null}
-        <Masura text="Ai făcut" valoare={multe ? procent(parte(l, n, d)) : cuCantitate(l) ? `${numar(q)} din ${numar(total(l))} ${l.um}` : `${numar(q)} din 10`} parte={parte(l, n, d)} culoare={s?.culoare === 'tarziu' ? 'tarziu' : 'bine'} />
+        <Masura text="Ai făcut" valoare={multe ? procent(parte(l, n, d)) : cuCantitate(l) ? `${numar(q)} din ${cuUm(total(l), l)}` : `${numar(q)} din 10`} parte={parte(l, n, d)} culoare={s?.culoare === 'tarziu' ? 'tarziu' : 'bine'} />
         {b.total ? <Masura text="Bani" valoare={`${inLei(b.facut)} din ${numar(b.total, 0)}`} parte={b.facut / b.total} culoare="bine" /> : null}
         {dinGrafic ? (
           <View style={{ gap: 2 }}>
@@ -41,8 +42,8 @@ export function Detaliu({ inapoi }: { inapoi: '/lucrari' | '/bani' }) {
       {articol ? (
         <Rand titlu={articol.lucrare ? d.lucrari.find((y) => y.id === articol.lucrare)?.nume ?? '' : 'Nicio lucrare din grafic'} sub={articol.lucrare ? l.loc : 'Alege, ca să aibă termen'}
           onPress={() => router.push({ pathname: '/termen', params: { id: articol.id } })} dreapta={sageata} />
-      ) : multe ? A.map((a) => (
-        <Rand key={a.id} titlu={a.nume} sub={a.um ? `${numar(facut(a, n, d))} din ${numar(total(a))} ${a.um}` : `${numar(facut(a, n, d))} din 10`} onPress={() => router.push({ pathname: `${inapoi}/[id]`, params: { id: a.id } })} dreapta={sageata} />
+      ) : multe ? A.map((a) => ({ a, x: caLucrare(d, a) })).map(({ a, x }) => (
+        <Rand key={a.id} titlu={x.nume} sub={`${x.loc === l.loc ? '' : `${x.loc} · `}${numar(facut(a, n, d))} din ${cuCantitate(a) ? cuUm(total(a), a) : '10'}`} onPress={() => router.push({ pathname: `${inapoi}/[id]`, params: { id: a.id } })} dreapta={sageata} />
       )) : null}
       {multe ? null : (
         <>

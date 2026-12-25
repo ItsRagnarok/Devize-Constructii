@@ -14,14 +14,16 @@ Citirea se face în telefon, fără internet. Documentele se aleg o dată la fie
 
 Se notează articolul din lista cu banii, cu unitatea lui. Banii ies exact din articol. Articolul ține de o lucrare din grafic, de la care își ia termenul, iar procentul lucrării iese din articolele ei. Legătura se face automat doar unde e sigură și se poate schimba din articol. Un articol nelegat intră doar la bani. O lucrare fără articole se notează cu niveluri de la 1 la 10.
 
+Ce lipsește din listă se spune, nu se inventează: fără unitate se arată doar cantitatea, iar articolele fără preț sunt numărate în Bani. Când o lucrare adună articole din mai multe clădiri, clădirea apare peste tot: la alegere, la notare, în Jurnal și în raport. Denumirile lungi se arată scurt, cu tot textul la o apăsare.
+
 ## Ecranele
 
 - **Începutul**: „Adaugă șantierul” sau „Încearcă un exemplu”.
 - **Șantier nou**: cele două documente și numele. Lista cu banii se poate pune și mai târziu. Aplicația verifică dacă documentele sunt de la același șantier, după clădirile și numele din ele, și spune de ce. Dacă par diferite, întreabă înainte să le pună împreună.
-- **Șantiere**: lista lor, trecerea de la unul la altul, documente mai noi, ștergere.
-- **Ce e gata acum?**: lucrările care trebuiau terminate și cele în lucru. Bifă sau „Cât?”. Ce scrie executat în lista cu banii e deja pus.
+- **Șantiere**: lista lor, trecerea de la unul la altul, documente mai noi, ștergere. Dacă documentele noi scad banii făcuți sau scot lucrări, spune întâi ce se schimbă.
+- **Ce e gata acum?**: lucrările care trebuiau terminate și cele în lucru. Bifă sau „Cât?” (cam 4 din 10, pentru toată lucrarea sau pe fiecare articol). Ce scrie executat în lista cu banii e deja pus.
 - **Azi**: zilele de întârziere, două bare (graficul cere, ai făcut), „Notează ce ai făcut”, lucrările în lucru. Apăsare pe o lucrare: direct la „cât” sau la articolele ei.
-- **Notarea**: unde, ce, cât. Sus apare ce s-a notat ultima dată. Se poate alege o zi trecută.
+- **Notarea**: unde, ce, cât. Sus apare ce s-a notat ultima dată. Se poate alege o zi trecută. Pe șantierele mari, căutarea merge în tot șantierul. La o lucrare cu mai multe articole, după salvare rămâi la lista lor.
 - **Bani**: leii făcuți pe lună, până azi, cât mai e de făcut și pe fiecare listă, până la articol.
 - **Lucrări**: toate lucrările pe locuri, cu dunga lor de timp și starea în cuvinte. Apăsare: detaliul și notările ei.
 - **Grafic**: linia graficului și linia reală, pe săptămână, lună sau tot.
@@ -31,7 +33,7 @@ Se notează articolul din lista cu banii, cu unitatea lui. Banii ies exact din a
 
 - Greutatea unei lucrări = zilele ei lucrătoare (luni-vineri, fără sărbători legale).
 - Graficul cere = zile lucrătoare trecute / zile lucrătoare ale lucrării, de la 0 la 100%.
-- Făcut = (gata la început + notări) / cantitate, cel mult 100%. Fără cantitate: nivel de la 0 la 10, contează ultima notare. Lucrarea cu articole: media articolelor, după valoare.
+- Făcut = (gata la început + notări) / cantitate, cel mult 100%. Fără cantitate: nivel de la 0 la 10, contează ultima notare. Lucrarea cu articole: media articolelor, după valoare. Un articol fără preț cântărește cât media celorlalte.
 - Lei făcuți = valoarea articolului × cantitatea făcută / cantitatea din listă. Pot trece peste contract, ca în documentul lui. Luna = diferența dintre sfârșitul și începutul ei.
 - Total = media lucrărilor, după greutate.
 - Întârziere = zilele lucrătoare dintre ziua în care graficul cerea procentul de acum și azi. Sub două zile e „La timp”.

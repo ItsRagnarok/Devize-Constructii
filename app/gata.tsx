@@ -48,7 +48,7 @@ function Lista() {
     const x = deNotat(d, l), v = stari[x.id];
     return ` · ${x === l && articolePe(d, l.id).length ? `${procent(facuta(l))} gata` : cuCantitate(x) ? `${cat(x, v)} din ${numar(total(x))}` : `${cat(x, v)} gata`}`;
   };
-  const cat1 = (l: Lucrare) => router.push(articolePe(d, l.id).length > 1 ? { pathname: '/noteaza/ce', params: { lucrare: l.id, pornire: '1' } } : { pathname: '/noteaza/cat', params: { id: deNotat(d, l).id, pornire: '1' } });
+  const cat1 = (l: Lucrare) => router.push({ pathname: '/noteaza/cat', params: { id: deNotat(d, l).id, pornire: '1' } });
   const rand = (l: Lucrare, i: number, L: Lucrare[]) => (
     <Rand key={l.id} titlu={l.nume} ultim={i === L.length - 1} sub={l.loc + partial(l)}
       onPress={() => puneStari(toata(l, !eGata(l)))} eticheta={`${l.nume}, ${l.loc}, ${eGata(l) ? 'gata' : 'nu e gata'}`}

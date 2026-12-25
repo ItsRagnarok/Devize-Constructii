@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { Buton, Icoana, Rand, Sectiune, T } from '@/componente/baza';
@@ -8,13 +9,15 @@ import { articolePe, cat, gaseste, nrZi, numeZi, raport } from '@/lib/calcule';
 import { sterge, useAzi, useDate } from '@/lib/date';
 import { trimite } from '@/lib/sistem';
 
-/** Ce s-a notat, zi cu zi, și raportul de trimis. */
+const ZILE = 14;
+
+/** Ce s-a notat, zi cu zi, și raportul de trimis. Zilele vechi apar la cerere, ca pagina să rămână ușoară. */
 export default function Jurnal() {
-  const d = useDate(), { zi, n } = useAzi(), c = useCulori();
+  const d = useDate(), { zi, n } = useAzi(), c = useCulori(), [cate, setCate] = useState(ZILE);
   const zile = [...new Set([zi, ...d.notari.map((x) => x.zi)])].sort().reverse();
   return (
     <Pagina titlu="Jurnal">
-      {zile.map((z) => {
+      {zile.slice(0, cate).map((z) => {
         const N = d.notari.filter((x) => x.zi === z).sort((a, b) => b.id - a.id);
         return (
           <View key={z}>
@@ -46,6 +49,7 @@ export default function Jurnal() {
           </View>
         );
       })}
+      {zile.length > cate ? <View style={{ padding: 20 }}><Buton secundar text="Arată zilele mai vechi" onPress={() => setCate(cate + 30)} /></View> : null}
     </Pagina>
   );
 }

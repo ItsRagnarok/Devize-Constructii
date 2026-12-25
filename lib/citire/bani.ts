@@ -547,6 +547,8 @@ export function citesteBani(octeti: Uint8Array): DocBani {
   const scurt = (v: string[]) => (v.length > 6 ? `${v.slice(0, 6).join(', ')} și încă ${v.length - 6}` : v.join(', '));
   const cod = (x: Citita) => x.cod || x.foaie;
   const T = L.flatMap((x) => x.art), pretuite = T.filter((a) => a.valoare > 0).length, fara = T.length - pretuite;
+  const faraUm = L.map((x) => [cod(x), x.art.filter((z) => !z.um).length] as const).filter((x) => x[1]), cateUm = faraUm.reduce((t, x) => t + x[1], 0);
+  if (cateUm) obs.push(`${cate(cateUm, 'Un articol nu are', 'articole nu au')} unitate (m², ml, buc). Arătăm doar cantitatea: ${scurt(faraUm.map(([k, v]) => `${k} (${v})`))}.`);
   if (!pretuite) obs.push('Documentul nu are prețuri, doar cantități. Banii rămân 0 până pui un document cu prețuri.');
   else if (fara) obs.push(`${cate(fara, 'Un articol are', 'articole au')} cantitate, dar nu ${fara === 1 ? 'are' : 'au'} preț și intră cu 0 lei: ${scurt(L.map((x) => [cod(x), x.art.filter((a) => !a.valoare).length] as const).filter((x) => x[1]).sort((a, b) => b[1] - a[1]).map(([c, n]) => `${c} (${n})`))}.`);
   const nec = L.filter((x) => x.faraCant), cateNec = nec.reduce((s, x) => s + x.faraCant, 0);

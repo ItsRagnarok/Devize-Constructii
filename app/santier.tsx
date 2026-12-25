@@ -6,7 +6,7 @@ import { useCulori } from '@/componente/culori';
 import { useInchide } from '@/componente/Inchide';
 import { Pagina } from '@/componente/Pagina';
 import { alegeDocument, type Document } from '@/lib/alegeDocument';
-import { bani, cate, inLei } from '@/lib/calcule';
+import { bani, cate, inLei, stareTotala, verdict } from '@/lib/calcule';
 import { cateLucrari, facSantier, numeSantier } from '@/lib/citire/santier';
 import { verifica } from '@/lib/citire/potrivire';
 import { contopeste } from '@/lib/contopeste';
@@ -46,7 +46,16 @@ export default function Santier() {
     if (!vechi) { inchide(); dupaInchidere(() => puneSantier(nou)); return; }
     const c = contopeste(vechi, { ...nou, areLista: !!lista }, n);
     const pune = () => { inchide(); dupaInchidere(() => schimbaSantier(vechi.id, c.nou)); };
-    if (c.pierdute) intreaba('Unele lucrări nu mai apar', `${cate(c.pierdute, 'O notare e la o lucrare care nu mai e în documentele noi și nu se mai socotește.', 'notări sunt la lucrări care nu mai sunt în documentele noi și nu se mai socotesc.')} Rămân în Jurnal.`, 'Continuă', pune);
+    // Documentele noi le înlocuiesc pe cele vechi. Dacă scad banii făcuți sau dispar lucrări, vede întâi ce se schimbă.
+    const dupa = { ...vechi, ...c.nou, pornire: { ...vechi.pornire, stari: c.nou.stari } }, b0 = bani(vechi.articole, n, vechi).facut, b1 = bani(dupa.articole, n, dupa).facut;
+    const z0 = verdict(stareTotala(vechi, n).zile), z1 = verdict(stareTotala(dupa, n).zile), au = new Set(dupa.articole.map((a) => a.id)), lipsa = vechi.articole.filter((a) => !au.has(a.id)).length;
+    const spune = [
+      c.pierdute ? `${cate(c.pierdute, 'O notare e la o lucrare care nu mai e în documentele noi și nu se mai socotește.', 'notări sunt la lucrări care nu mai sunt în documentele noi și nu se mai socotesc.')} Rămân în Jurnal.` : '',
+      lipsa ? `${cate(lipsa, 'Un articol nu mai e', 'articole nu mai sunt')} în lista nouă.` : '',
+      b1 < b0 - 1 ? `Banii făcuți scad de la ${inLei(b0)} la ${inLei(b1)}.` : '',
+    ].filter(Boolean);
+    if (spune.length && z0 !== z1 && vechi.pornire.zi) spune.push(`Acum: ${z0.toLowerCase()}. După: ${z1.toLowerCase()}.`);
+    if (spune.length) intreaba('Documentele noi schimbă cifrele', `${spune.join('\n\n')}\n\nDacă nu e ce vrei, pui la loc documentele vechi.`, 'Folosește-le', pune);
     else pune();
   };
 
@@ -58,7 +67,7 @@ export default function Santier() {
       dreapta={<T culoare="plan">{plin ? 'Schimbă' : 'Alege'}</T>} />
   );
   return (
-    <Pagina>
+    <Pagina scriu>
       <Stack.Screen options={{ title: vechi ? 'Documente mai noi' : 'Șantier nou' }} />
       <T culoare="slab" style={{ paddingHorizontal: 20, paddingVertical: 12 }}>{vechi ? `${vechi.nume}. Ce ai notat rămâne.` : 'Alege cele două documente pe care le ai deja.'}</T>
       {rand('grafic', 'Graficul de execuție', 'Din Microsoft Project', grafic && `${grafic.fisier} · ${cate(nLucrari, 'o lucrare', 'lucrări')}`)}

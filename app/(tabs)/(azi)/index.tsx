@@ -2,7 +2,7 @@ import { router, Stack } from 'expo-router';
 import { Platform, Pressable, View } from 'react-native';
 import { Buton, Icoana, Masura, Rand, Sectiune, T } from '@/componente/baza';
 import { Pagina } from '@/componente/Pagina';
-import { articolePe, cat, cuCantitate, dataLunga, dataScurta, deNotat, facut, inLucru, type Lucrare, numar, nrZi, parte, peZi, procent, stareTotala, tinta, total, verdict } from '@/lib/calcule';
+import { articolePe, cat, cuCantitate, cuUm, dataLunga, dataScurta, deNotat, facut, inLucru, type Lucrare, nrZi, parte, peZi, procent, stareTotala, tinta, total, verdict } from '@/lib/calcule';
 import { useAzi, useDate } from '@/lib/date';
 
 export default function Azi() {
@@ -13,7 +13,7 @@ export default function Azi() {
     const o = tinta(l, n, d), termen = `termen ${dataScurta(nrZi(l.sfarsit))}`;
     if (multe) return `${procent(parte(l, n, d))} gata, ${termen}`;
     if (!cuCantitate(l)) return termen;
-    return o.peZi ? `trebuie cam ${numar(o.peZi)} ${l.um} pe zi` : `mai sunt ${numar(Math.max(0, total(l) - facut(l, n, d)))} ${l.um}, ${termen}`;
+    return o.peZi ? `trebuie cam ${cuUm(o.peZi, l)} pe zi` : `mai sunt ${cuUm(Math.max(0, total(l) - facut(l, n, d)), l)}, ${termen}`;
   };
   const santiere = (
     <Pressable accessibilityRole="button" hitSlop={10} onPress={() => router.push('/santiere')} style={{ padding: 6 }}>
