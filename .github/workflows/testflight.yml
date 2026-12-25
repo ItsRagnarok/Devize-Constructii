@@ -1,0 +1,63 @@
+name: TestFlight
+# Se pornește doar manual. Construiește aplicația, apoi o semnează și o trimite la Apple.
+# Cheia stă doar în secretele depozitului: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8, APPLE_TEAM_ID.
+on:
+  workflow_dispatch:
+    inputs:
+      mac: { description: 'Pe ce Mac', type: choice, options: [macos-26, macos-26-intel], default: macos-26 }
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testflight
+
+jobs:
+  trimite:
+    runs-on: ${{ inputs.mac }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: npx expo prebuild -p ios --no-install
+      # Apple cere un număr nou la fiecare trimitere.
+      - run: /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${{ github.run_number }}" ios/PolyX/Info.plist
+      - run: cd ios && pod install
+      # Aici rulează cod din multe biblioteci, deci pasul ăsta nu vede nicio cheie.
+      - name: Construiește
+        run: |
+          xcodebuild archive -workspace ios/PolyX.xcworkspace -scheme PolyX -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/PolyX.xcarchive" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= > jurnal.txt 2>&1 \
+            || { grep -E 'error:|FAILED' jurnal.txt | head -40; tail -60 jurnal.txt; exit 1; }
+          A="$RUNNER_TEMP/PolyX.xcarchive/Products/Applications/PolyX.app"
+          test -s "$A/main.jsbundle" && test ! -e "$A/santier.polyx.json"
+          for k in CFBundleIdentifier CFBundleShortVersionString CFBundleVersion; do /usr/libexec/PlistBuddy -c "Print :$k" "$A/Info.plist"; done
+      - name: Semnează și trimite
+        env:
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          LIPSA=""; for v in KEY_ID:ASC_KEY_ID ISSUER:ASC_ISSUER_ID KEY_P8:ASC_KEY_P8 TEAM:APPLE_TEAM_ID; do n=${v%%:*}; [ -n "${!n}" ] || LIPSA="$LIPSA ${v##*:}"; done
+          if [ -n "$LIPSA" ]; then echo "::error::Lipsesc din secrete:$LIPSA"; exit 1; fi
+          umask 077; KEY="$RUNNER_TEMP/cheie.p8"; trap 'rm -f "$KEY"' EXIT
+          printf '%s\n' "$KEY_P8" > "$KEY"
+          grep -q 'BEGIN PRIVATE KEY' "$KEY" || { echo "::error::ASC_KEY_P8 trebuie să conțină tot textul din fișierul .p8, cu tot cu rândurile BEGIN și END."; exit 1; }
+          cat > "$RUNNER_TEMP/export.plist" <<P
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>teamID</key><string>$TEAM</string>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          P
+          plutil -lint "$RUNNER_TEMP/export.plist"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/PolyX.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/iesire" \
+            -allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER"
