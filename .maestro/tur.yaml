@@ -9,7 +9,8 @@ appId: ro.polyx.app
 - takeScreenshot: 01b-santier-nou
 - tapOn: 'Închide'
 - extendedWaitUntil: { visible: 'Încearcă un exemplu', timeout: 10000 }
-- tapOn: 'Încearcă un exemplu'
+- waitForAnimationToEnd
+- tapOn: { text: 'Încearcă un exemplu', retryTapIfNoChange: true }
 - extendedWaitUntil: { visible: 'Trebuiau terminate', timeout: 15000 }
 - takeScreenshot: 02-gata
 - stopApp

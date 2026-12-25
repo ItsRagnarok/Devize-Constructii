@@ -36,7 +36,6 @@ appId: ro.polyx.app
 - waitForAnimationToEnd: { timeout: 5000 }
 - takeScreenshot: 34b-nume
 - inputText: 'Scoala Izvoru Alb'
-- hideKeyboard
 - tapOn: 'Adaugă șantierul'
 - extendedWaitUntil: { visible: 'Ce e gata acum.*', timeout: 15000 }
 - takeScreenshot: 35-gata

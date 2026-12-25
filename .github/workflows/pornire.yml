@@ -1,6 +1,6 @@
 name: Pornire
 # Pornește aplicația de multe ori la rând, cu date în ea. Dacă rămâne pe ecranul galben, scrie unde stă fiecare fir de execuție.
-on: workflow_dispatch
+on: { workflow_dispatch: {} }
 permissions: { contents: read }
 jobs:
   pornire:
