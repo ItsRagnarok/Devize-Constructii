@@ -5,6 +5,7 @@ import { Buton, Icoana, Rand, Sectiune, T } from '@/componente/baza';
 import { useCulori } from '@/componente/culori';
 import { Pagina } from '@/componente/Pagina';
 import { articolePe, bani, cat, cate, cuCantitate, deNotat, inLei, type Lucrare, numar, nrZi, parte, procent, total } from '@/lib/calcule';
+import { eNivel } from '@/lib/contopeste';
 import { puneStari, puneZiPornire, stergeSantier, useAzi, useDate } from '@/lib/date';
 import { intreaba } from '@/lib/sistem';
 
@@ -48,7 +49,8 @@ function Lista() {
     const x = deNotat(d, l), v = stari[x.id];
     return ` · ${x === l && articolePe(d, l.id).length ? `${procent(facuta(l))} gata` : cuCantitate(x) ? `${cat(x, v)} din ${numar(total(x))}` : `${cat(x, v)} gata`}`;
   };
-  const cat1 = (l: Lucrare) => router.push({ pathname: '/noteaza/cat', params: { id: deNotat(d, l).id, pornire: '1' } });
+  // Dacă a scris deja cantități pe articole, merge direct la ele. Un nivel pe toată lucrarea le-ar înlocui.
+  const cat1 = (l: Lucrare) => router.push(!eNivel(articolePe(d, l.id), stari) && articolePe(d, l.id).length > 1 ? { pathname: '/noteaza/ce', params: { lucrare: l.id, pornire: '1' } } : { pathname: '/noteaza/cat', params: { id: deNotat(d, l).id, pornire: '1' } });
   const rand = (l: Lucrare, i: number, L: Lucrare[]) => (
     <Rand key={l.id} titlu={l.nume} ultim={i === L.length - 1} sub={l.loc + partial(l)}
       onPress={() => puneStari(toata(l, !eGata(l)))} eticheta={`${l.nume}, ${l.loc}, ${eGata(l) ? 'gata' : 'nu e gata'}`}

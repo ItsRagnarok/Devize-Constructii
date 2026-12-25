@@ -1,10 +1,11 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { View } from 'react-native';
 import { Icoana, Rand, Sectiune, T } from '@/componente/baza';
 import { Cauta, seamana } from '@/componente/Cauta';
 import { Pagina } from '@/componente/Pagina';
-import { type Articol, articolePe, caLucrare, cat, cate, cuCantitate, cuUm, deNotat, facut, inLucru, type Lucrare, lista as numeLista, numar, parte, peZi, procent, total } from '@/lib/calcule';
+import { ZiNotare } from '@/componente/ZiNotare';
+import { type Articol, articolePe, caLucrare, cat, cate, cuCantitate, cuUm, dataLunga, dataScurta, deNotat, facut, inLucru, type Lucrare, lista as numeLista, nrZi, numar, parte, peZi, procent, total } from '@/lib/calcule';
 import { useAzi, useDate } from '@/lib/date';
 import { locLista } from '@/lib/nume';
 
@@ -15,7 +16,8 @@ type Grupa = { titlu: string; L: Lucrare[]; articole?: boolean };
 export default function Ce() {
   const d = useDate(), { n, zi } = useAzi(), { loc, lucrare, lista, pornire } = useLocalSearchParams<{ loc?: string; lucrare?: string; lista?: string; pornire?: string }>();
   const [caut, setCaut] = useState('');
-  const lucru = new Set(inLucru(d, n).map((l) => l.id)), azi = new Map(pornire ? [] : peZi(d, zi).map((x) => [x.lucrare.id, x.valoare] as const));
+  const [aleasa] = useContext(ZiNotare), ziua = !pornire && aleasa ? aleasa : zi, cand = ziua === zi ? 'azi' : dataScurta(nrZi(ziua));
+  const lucru = new Set(inLucru(d, n).map((l) => l.id)), azi = new Map(pornire ? [] : peZi(d, ziua).map((x) => [x.lucrare.id, x.valoare] as const));
   const recent = new Map<string, string>();
   for (const x of d.notari) { const k = x.zi + String(x.id).padStart(9, '0'); if (k > (recent.get(x.lucrare) ?? '')) recent.set(x.lucrare, k); }
   const gata = (l: Lucrare) => parte(l, n, d) >= 1 - 1e-9;
@@ -45,7 +47,7 @@ export default function Ce() {
   // Într-un loc cu foarte multe articole, fiecare lucrare e un singur rând, ca să se vadă toate.
   const strans = !!loc && !caut && toate > 40;
   if (strans) grupe = [{ titlu: '', L: sorteaza(d.lucrari.filter((x) => x.loc === loc)).map((l) => (articolePe(d, l.id).length > 1 ? l : deNotat(d, l))) }];
-  const gasite = caut ? grupe.map((g) => ({ ...g, L: g.L.filter((l) => seamana(`${g.titlu} ${l.intreg ?? l.nume}`, caut)) })) : grupe;
+  const gasite = caut ? grupe.map((g) => ({ ...g, L: g.L.filter((l) => seamana(`${g.titlu} ${l.nume} ${l.intreg ?? ''}`, caut)) })) : grupe;
   let incap = MULTE;
   const aratate = gasite.map((g) => { const L = g.L.slice(0, incap); incap -= L.length; return { ...g, L }; }).filter((g) => g.L.length);
   const cateSunt = gasite.reduce((t, g) => t + g.L.length, 0);
@@ -55,12 +57,13 @@ export default function Ce() {
     if (A) return `${cate(A, 'un articol', 'articole')}, ${procent(parte(l, n, d))} gata`;
     return cuCantitate(l) ? `mai sunt ${cuUm(total(l) - q, l)}` : q ? `${numar(q)} din 10 gata` : 'neînceput';
   };
-  const dreapta = (l: Lucrare) => (azi.has(l.id) ? <T fel="tare" culoare="bine">{`azi ${cat(l, azi.get(l.id)!)}`}</T>
+  const dreapta = (l: Lucrare) => (azi.has(l.id) ? <T fel="tare" culoare="bine">{`${cand} ${cat(l, azi.get(l.id)!)}`}</T>
     : <Icoana nume={gata(l) ? 'checkmark' : 'chevron.right'} web={gata(l) ? 'check' : 'chevron_right'} culoare={gata(l) ? 'bine' : 'slab'} marime={16} />);
   return (
     <Pagina scriu>
       {pornire ? <Stack.Screen options={{ title: 'Ce era gata?' }} /> : null}
       <T culoare="slab" style={{ paddingHorizontal: 20, paddingVertical: 8 }}>{lista ? numeLista(d, lista) : una ? `${una.nume} · ${una.loc}` : loc}</T>
+      {ziua !== zi ? <T culoare="tarziu" style={{ paddingHorizontal: 20, paddingBottom: 8 }}>{`Notezi pentru ${dataLunga(nrZi(ziua))}`}</T> : null}
       {toate > 12 ? <Cauta text={caut} onText={setCaut} /> : null}
       {aratate.map((g, k) => (
         <View key={k}>

@@ -55,7 +55,7 @@ export default function Santier() {
       b1 < b0 - 1 ? `Banii făcuți scad de la ${inLei(b0)} la ${inLei(b1)}.` : '',
     ].filter(Boolean);
     if (spune.length && z0 !== z1 && vechi.pornire.zi) spune.push(`Acum: ${z0.toLowerCase()}. După: ${z1.toLowerCase()}.`);
-    if (spune.length) intreaba('Documentele noi schimbă cifrele', `${spune.join('\n\n')}\n\nDacă nu e ce vrei, pui la loc documentele vechi.`, 'Folosește-le', pune);
+    if (spune.length) intreaba('Documentele noi schimbă cifrele', `${spune.join('\n\n')}`, 'Folosește-le', pune);
     else pune();
   };
 

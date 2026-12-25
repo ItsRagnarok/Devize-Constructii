@@ -14,6 +14,13 @@ export function peArticole(stari: Record<string, number>, A: Articol[], p: numbe
 export const laNivel = (A: Articol[], nivel: number): Record<string, number | null> => Object.fromEntries(A.map((a) =>
   [a.id, Math.max((nivel / 10) * total(a), a.valoare > 0 ? (a.executat / a.valoare) * total(a) : 0) || null]));
 
+/** Ce e scris pe articole vine doar din listă sau dintr-un nivel pus pe toată lucrarea, deci un nivel nou nu șterge nicio cantitate scrisă de mână. */
+export function eNivel(A: Articol[], stari: Record<string, number>): boolean {
+  const aproape = (N: Record<string, number | null>) => A.every((a) => Math.abs((N[a.id] ?? 0) - (stari[a.id] ?? 0)) < 0.01);
+  for (let k = 0; k <= 10; k++) if (aproape(laNivel(A, k))) return true;
+  return false;
+}
+
 /**
  * `nou` vine din documentele alese: cu `areLista`, articolele sunt din lista nouă, altfel sunt cele vechi, legate de graficul nou.
  * `pierdute` e câte notări rămân fără lucrare, ca să fie întrebat înainte.
@@ -41,7 +48,9 @@ export function contopeste(vechi: Santier & { articole: Articol[] }, nou: Nou & 
   for (const [k, x] of Object.entries(nou.stari)) if (!k.startsWith('b:') && !avea.has(id(k))) stari[id(k)] = x;
   if (nou.areLista) for (const a of articole) {
     const v = erau.get(a.id), notari = vechi.notari.filter((x) => x.lucrare === a.id), scris = nou.stari[a.id] ?? 0;
-    if (v && cuCantitate(v) !== cuCantitate(a) && stari[a.id]) stari[a.id] *= total(a) / total(v);
+    // Altă măsură pentru același articol: rămâne partea făcută, nu numărul. „buc” și gol e aceeași listă, citită înainte cu o unitate pusă de noi.
+    const altaMasura = v && (cuCantitate(v) !== cuCantitate(a) || (v.um !== a.um && ((v.um && a.um) || v.um === 'ans' || a.um === 'ans')));
+    if (v && altaMasura && stari[a.id]) stari[a.id] *= total(a) / total(v);
     // Același executat ca data trecută: rămâne ce știe telefonul, poate l-a corectat el.
     if (v && v.valoare > 0 && v.executat === a.executat) continue;
     if (!cuCantitate(a) && notari.length) continue;

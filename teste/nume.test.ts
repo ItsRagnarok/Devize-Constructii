@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as c from '../lib/calcule.ts';
-import { laNivel } from '../lib/contopeste.ts';
+import { contopeste, eNivel, laNivel } from '../lib/contopeste.ts';
 import { locLista, numeLista, numeScurte, scurt, seamana } from '../lib/nume.ts';
 
 const art = (id: string, lista: string, nume: string, lucrare: string | null = 'f', cantitate: number | null = 100, um: string | null = '', valoare = 0, executat = 0): c.Articol => ({ id, lista, nume, lucrare, um, cantitate, valoare, executat });
@@ -19,7 +19,7 @@ test('numele scurt lasă afară cum se livrează', () => {
 
 test('două articole diferite din aceeași listă nu ajung să arate la fel', () => {
   const m = numeScurte([art('a', 'OB1', 'Săpătură manuală, inclusiv transport 5 km'), art('b', 'OB1', 'Săpătură manuală, inclusiv transport 10 km'), art('c', 'OB2', 'Săpătură manuală, inclusiv transport 5 km')]);
-  assert.notEqual(m.get('a'), m.get('b'));
+  assert.deepEqual([m.get('a'), m.get('b')], ['5 km · Săpătură manuală', '10 km · Săpătură manuală']);
   assert.equal(m.get('c'), 'Săpătură manuală');
 });
 
@@ -70,4 +70,40 @@ test('căutarea știe cuvintele de pe șantier', () => {
   assert.ok(seamana('Termoizolatii cu polistiren expandat 10 cm', 'eps 10'));
   assert.ok(seamana('Țevi de încălzire', 'tevi incalzire'));
   assert.ok(!seamana('Pereti gipscarton', 'zidarie'));
+});
+
+test('clădirea scrisă la coada denumirii stă în față', () => {
+  const m = numeScurte(['C1', 'C2', 'C4'].map((x) => art(x, 'M', `Placaje cu caramida aparenta - inclusiv elemente de colt si rostuire - procurare si montaj/manopera (${x})`)));
+  assert.deepEqual([...m.values()], ['C1', 'C2', 'C4'].map((x) => `${x} · Placaje cu caramida aparenta`));
+});
+
+test('când nu se poate spune scurt ce le deosebește, rămâne textul întreg', () => {
+  const x = 'Zid din beton, inclusiv cofraj', y = 'Zid din beton, inclusiv cofraj și armătură', m = numeScurte([art('a', 'M', x), art('b', 'M', y)]);
+  assert.deepEqual([...m.values()], [x, y]);
+});
+
+test('un nivel pe toată lucrarea nu trece peste cantități scrise de mână', () => {
+  const A = [art('a', 'OB1', 'Glet', 'f', 200, '', 1000), art('b', 'OB1', 'Var', 'f', 100, '', 1000, 900)];
+  const curat = (N: Record<string, number | null>) => Object.fromEntries(Object.entries(N).filter((e): e is [string, number] => !!e[1]));
+  for (const k of [0, 3, 10]) assert.ok(eNivel(A, curat(laNivel(A, k))), String(k));
+  assert.ok(!eNivel(A, { a: 87.5, b: 90 }));
+});
+
+test('altă unitate la același articol păstrează partea făcută, nu numărul', () => {
+  const pune = (um0: string, q0: number, um1: string, q1: number) => {
+    const v = { ...art('b:a', 'OB1', 'Glet', null, q0, um0, 10000, 5000) }, a = { ...v, um: um1, cantitate: q1 };
+    const vechi = { lucrari: [], articole: [v], notari: [], pornire: { zi: '2027-02-01', stari: { 'b:a': q0 / 2 } } }, acte = { randuri: [], liste: [] };
+    return contopeste(vechi, { lucrari: [], articole: [a], acte, stari: { 'b:a': q1 / 2 }, areLista: true }, c.nrZi('2027-02-10')).nou.stari['b:a'];
+  };
+  assert.equal(pune('m²', 1000, '100 mp', 10), 5);
+  assert.equal(pune('m²', 1000, 'ans', 1), 0.5);
+  assert.equal(pune('ans', 1, 'm²', 1000), 500);
+  assert.equal(pune('buc', 1000, '', 1000), 500);
+  assert.equal(pune('buc', 1000, '', 1200), 500);
+  assert.equal(pune('m²', 1000, 'm²', 1200), 500);
+});
+
+test('același articol scris de două ori își păstrează numele', () => {
+  const m = numeScurte([art('a', 'M', 'Clapetă de sens DN50, inclusiv montaj'), art('b', 'M', 'Clapetă de sens DN50, inclusiv montaj'), art('c', 'M', 'Glet')]);
+  assert.deepEqual([...m.values()], ['Clapetă de sens DN50', 'Clapetă de sens DN50', 'Glet']);
 });

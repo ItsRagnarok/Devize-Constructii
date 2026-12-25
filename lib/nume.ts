@@ -10,14 +10,26 @@ export function scurt(nume: string): string {
   return s.length >= 10 ? s : nume;
 }
 
+/** Partea care deosebește mai multe denumiri: „C1” și „C2” dintre „… (C1)” și „… (C2)”. Goală dacă nu se poate spune scurt. */
+function deosebire(T: string[]): string[] {
+  const C = T.map((t) => t.split(/\s+/)), min = Math.min(...C.map((x) => x.length));
+  let a = 0, b = 0;
+  while (a < min && C.every((x) => x[a] === C[0][a])) a++;
+  while (b < min - a && C.every((x) => x[x.length - 1 - b] === C[0][C[0].length - 1 - b])) b++;
+  // Un număr singur nu spune nimic, îi trebuie și cuvântul de după: „5 km”.
+  const D = C.map((x) => { const y = x.slice(a, x.length - b); if (y.length && /^[\d.,]+$/.test(y[y.length - 1]) && b) y.push(x[x.length - b]); return y.join(' ').replace(/^[\s,;:()–-]+|[\s,;:()–-]+$/g, ''); });
+  return D.every((x) => x && x.length <= 40) && new Set(D.map((x) => x.toLowerCase())).size === D.length ? D : T.map(() => '');
+}
+
 const memoNume = new WeakMap<Articol[], Map<string, string>>();
-/** Numele scurt al fiecărui articol. Unde două articole din aceeași listă ar arăta la fel, rămâne textul întreg. */
+/** Numele scurt al fiecărui articol. Unde două articole din aceeași listă ar arăta la fel, partea care le deosebește stă în față. */
 export function numeScurte(A: Articol[]): Map<string, string> {
   let m = memoNume.get(A);
   if (!m) {
-    const texte = new Map<string, Set<string>>(), k = (a: Articol) => `${a.lista}\n${scurt(a.nume).toLowerCase()}`;
-    for (const a of A) { const t = texte.get(k(a)); if (t) t.add(a.nume); else texte.set(k(a), new Set([a.nume])); }
-    m = new Map(A.map((a) => [a.id, texte.get(k(a))!.size > 1 ? a.nume : scurt(a.nume)]));
+    const texte = new Map<string, Map<string, string>>(), k = (a: Articol) => `${a.lista}\n${scurt(a.nume).toLowerCase()}`;
+    for (const a of A) { const t = texte.get(k(a)); if (t) t.set(a.nume, scurt(a.nume)); else texte.set(k(a), new Map([[a.nume, scurt(a.nume)]])); }
+    for (const t of texte.values()) if (t.size > 1) { const T = [...t.keys()], D = deosebire(T); T.forEach((x, i) => t.set(x, D[i] ? `${D[i]} · ${scurt(x)}` : x)); }
+    m = new Map(A.map((a) => [a.id, texte.get(k(a))!.get(a.nume)!]));
     memoNume.set(A, m);
   }
   return m;

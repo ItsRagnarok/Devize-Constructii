@@ -31,6 +31,11 @@ appId: ro.polyx.app
       - tapOn: { text: 'Lista-proba, xlsx.*', retryTapIfNoChange: true }
 - extendedWaitUntil: { visible: '.*Documentele se potrivesc.*', timeout: 20000 }
 - takeScreenshot: 34-potrivire
+- tapOn: 'Numele șantierului'
+- waitForAnimationToEnd: { timeout: 5000 }
+- takeScreenshot: 34b-nume
+- inputText: 'Scoala Izvoru Alb'
+- hideKeyboard
 - tapOn: 'Adaugă șantierul'
 - extendedWaitUntil: { visible: 'Ce e gata acum.*', timeout: 15000 }
 - takeScreenshot: 35-gata

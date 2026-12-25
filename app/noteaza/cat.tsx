@@ -1,11 +1,12 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { Platform, Pressable, TextInput, View } from 'react-native';
 import { AlegeZi } from '@/componente/AlegeZi';
 import { Bara, Buton, T } from '@/componente/baza';
 import { useCulori } from '@/componente/culori';
 import { useInchide } from '@/componente/Inchide';
 import { Pagina } from '@/componente/Pagina';
+import { ZiNotare } from '@/componente/ZiNotare';
 import { articolePe, citesteNumar, cuCantitate, cuUm, facut, gaseste, inLei, numar, nrZi, parte, peZi, total } from '@/lib/calcule';
 import { laNivel } from '@/lib/contopeste';
 import { adauga, modifica, puneStari, sterge, useAzi, useDate } from '@/lib/date';
@@ -24,7 +25,7 @@ export default function Cat() {
   const initial = toate.length ? undefined : pornire ? (l ? d.pornire.stari[l.id] : undefined) : veche?.valoare;
   const [text, setText] = useState(initial === undefined ? '' : numar(initial).replace(/\./g, ''));
   const [lung, setLung] = useState(false);
-  const [zi, setZi] = useState(veche?.zi ?? azi.zi);
+  const [ziAleasa, tineZi] = useContext(ZiNotare), [zi, setZi] = useState(veche?.zi ?? (ziAleasa || azi.zi));
   if (!l) return null;
 
   const tot = total(l), cantitate = cuCantitate(l), v = citesteNumar(text);
@@ -51,6 +52,7 @@ export default function Cat() {
       adauga({ lucrare: l.id, zi, valoare: v });
     }
     vibreaza();
+    if (!pornire && !veche) tineZi(zi);
     if (p.inapoi && router.canGoBack()) router.back(); else inchide();
   };
 
@@ -63,7 +65,7 @@ export default function Cat() {
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
             <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 170 }}>
               <T culoare="slab">{l.loc}</T>
-              {l.intreg ? <T fel="mic" culoare="plan" accessibilityRole="button" suppressHighlighting onPress={() => setLung(!lung)}>{lung ? 'Mai scurt' : 'Vezi tot textul'}</T> : null}
+              {l.intreg || l.nume.length > 90 ? <T fel="mic" culoare="plan" accessibilityRole="button" suppressHighlighting onPress={() => setLung(!lung)}>{lung ? 'Mai scurt' : 'Vezi tot textul'}</T> : null}
             </View>
             {pornire ? null : <AlegeZi zi={zi} min={d.pornire.zi || azi.zi} max={azi.zi} onZi={setZi} />}
           </View>
