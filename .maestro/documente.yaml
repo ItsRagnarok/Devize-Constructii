@@ -11,24 +11,25 @@ appId: ro.polyx.app
 - tapOn: { text: 'Browse|Răsfoire|Răsfoiți', optional: true }
 - waitForAnimationToEnd: { timeout: 8000 }
 - takeScreenshot: 32-fisiere
-- tapOn: { point: '18%,28%' }
-- waitForAnimationToEnd: { timeout: 8000 }
-- takeScreenshot: 32b-ales
-- runFlow:
-    when: { visible: 'Recents' }
+# Fereastra Fișiere pierde uneori apăsarea cât își desenează pictogramele, deci se apasă până se închide.
+- repeat:
+    times: 5
+    while: { visible: '2 items' }
     commands:
-      - tapOn: { text: 'Grafic-proba.mpp, mpp.*', retryTapIfNoChange: true }
+      - tapOn: { point: '18%,28%' }
+      - waitForAnimationToEnd: { timeout: 4000 }
 - extendedWaitUntil: { visible: '.*3 lucrări.*', timeout: 20000 }
 - takeScreenshot: 33-grafic
 - tapOn: 'Lista cu banii.*'
 - waitForAnimationToEnd: { timeout: 8000 }
 - takeScreenshot: 33b-fisiere
-- tapOn: { point: '50%,28%' }
-- waitForAnimationToEnd: { timeout: 8000 }
-- runFlow:
-    when: { visible: 'Recents' }
+# Fereastra Fișiere pierde uneori apăsarea cât își desenează pictogramele, deci se apasă până se închide.
+- repeat:
+    times: 5
+    while: { visible: '2 items' }
     commands:
-      - tapOn: { text: 'Lista-proba, xlsx.*', retryTapIfNoChange: true }
+      - tapOn: { point: '50%,28%' }
+      - waitForAnimationToEnd: { timeout: 4000 }
 - extendedWaitUntil: { visible: '.*Documentele se potrivesc.*', timeout: 20000 }
 - takeScreenshot: 34-potrivire
 - tapOn: 'Numele șantierului'
